@@ -4,18 +4,18 @@ description: "What a per diem covers, how to look up a city's GSA rate, the IRS 
 cluster: "core:travel-expenses"
 ---
 
-A per diem is a fixed daily amount for lodging and meals on a business trip, paid or claimed instead of adding up every receipt. The rates come from two places: the General Services Administration sets a rate for each area on its [per diem rates page](https://www.gsa.gov/travel/plan-book/per-diem-rates), and the IRS sets simplified rates in an annual notice, currently [Notice 2026-60](https://www.irs.gov/pub/irs-drop/n-26-60.pdf). The tax rules for using them are in [Publication 463, Travel, Gift, and Car Expenses](https://www.irs.gov/publications/p463) (2025 edition). Everything here is US federal; state rules vary.
+A per diem is a fixed daily amount for lodging and meals on a business trip, paid or claimed instead of adding up every receipt. The rates come from two places: the General Services Administration sets a rate for each area on its [per diem rates page](https://www.gsa.gov/travel/per-diem-rates), and the IRS sets simplified rates in an annual notice, currently [Notice 2026-60](https://www.irs.gov/pub/irs-drop/n-26-60.pdf). The tax rules for using them are in [Publication 463, Travel, Gift, and Car Expenses](https://www.irs.gov/publications/p463) (2025 edition). Everything here is US federal; state rules vary.
 
 ## What a per diem covers
 
-GSA's definition: "Per diem, or per day, is an allowance that covers lodging, meals, and incidental expenses during official travel." GSA sets the rates for federal employees, and the IRS uses them as its benchmark for everyone else. Publication 463 defines a per diem allowance from an employer as "a fixed amount of daily reimbursement your employer gives you for your lodging and M&IE when you are away from home on business."
+GSA's definition: "Per diem, or per day, is an allowance that covers lodging, meals, and incidental expenses during official travel." GSA sets the rates for federal employees, and Publication 463 uses them as the regular federal per diem rate for everyone else. Publication 463 defines a per diem allowance from an employer as "a fixed amount of daily reimbursement your employer gives you for your lodging and M&IE when you are away from home on business."
 
 Each rate has two parts:
 
 - **Lodging:** the most allowed per night for the hotel room.
 - **M&IE (meals and incidental expenses):** a daily amount for food plus small costs. Publication 463 defines incidental expenses as "fees and tips given to porters, baggage carriers, hotel staff, and staff on ships." They "don't include expenses for laundry, cleaning and pressing of clothing, lodging taxes, costs of telegrams or telephone calls," among other things; those are separate expenses.
 
-The federal rate is a ceiling. Publication 463 calls the regular federal per diem rate "the highest amount that the federal government will pay to its employees for lodging and M&IE (or M&IE only) while they are traveling away from home in a particular area." An employer can pay less.
+The regular federal rate is the most the federal government pays its own employees, and, for an employer paying by that method, the most it can pay as a per diem without part of it becoming wages (the high-low rates below set their own amounts). Publication 463 calls the regular federal per diem rate "the highest amount that the federal government will pay to its employees for lodging and M&IE (or M&IE only) while they are traveling away from home in a particular area." An employer can pay less.
 
 ## How to look up a city's rate
 
@@ -23,7 +23,7 @@ GSA rates run by federal fiscal year, so FY2027 rates cover travel from October 
 
 > A standard rate covers most of CONUS. Individual rates apply to about 300 non-standard areas, or NSAs. Most NSAs include a key city or primary destination plus the surrounding county.
 
-CONUS is the continental United States: the 48 contiguous states and the District of Columbia. To find a rate, pick the state on the GSA page or search by city or ZIP code, with FY2027 selected. If the city isn't listed, GSA says:
+CONUS is the continental United States, which in GSA's definition "includes 48 contiguous states and the District of Columbia." To find a rate, pick the state on the GSA page or search by city or ZIP code, with FY2027 selected. If the city isn't listed, GSA says:
 
 > Find your county with the Census Geocoder, then use that county's rate. If the county isn't listed either, use the standard CONUS rate.
 
@@ -33,11 +33,11 @@ When you use the table:
 
 - **Use the place you sleep.** Publication 463: "If you travel to more than one location in one day, use the rate in effect for the area where you stop for sleep or rest."
 - **Outside CONUS, use other tables.** GSA points to the Department of Defense ([travel.dod.mil](https://www.travel.dod.mil/)) for Alaska, Hawaii and US territories, and the Department of State ([allowances.state.gov](https://allowances.state.gov/content.asp)) for foreign countries.
-- **Stay on one table for the year.** If you claim the M&IE rate on your own return, Publication 463 says you "must consistently use the same tables for all travel you are reporting on your income tax return for the year." A calendar-year return always spans two fiscal years, so this choice comes up every year.
+- **Stay on one table for the year.** If you claim the M&IE rate on your own return, Publication 463 lets you pick either of two fiscal years' tables for a calendar year (its 2025 edition names the 2024 and 2025 tables), but you "must consistently use the same tables for all travel you are reporting on your income tax return for the year." A calendar-year return always spans two fiscal years, so this choice comes up every year.
 
 ## The high-low method
 
-Many employers skip the city-by-city table. Publication 463 describes the high-low method as "a simplified method of figuring the federal per diem rate for travel within the continental United States." It has one rate for a list of high-cost localities and one for the rest of CONUS.
+An employer can skip the city-by-city table. Publication 463 describes the high-low method as "a simplified method of figuring the federal per diem rate for travel within the continental United States." It has one rate for a list of high-cost localities and one for the rest of CONUS.
 
 For travel on or after October 1, 2026, Notice 2026-60 sets the high-low rates at "$329 for travel to any high-cost locality and $230 for travel to any other locality within CONUS." Of those, $86 and $74 are treated as paid for meals. An employer paying M&IE only under the method pays rates that "are $86 for travel to any high-cost locality and $74 for travel to any other locality within CONUS."
 
@@ -48,11 +48,11 @@ For travel on or after October 1, 2026, Notice 2026-60 sets the high-low rates a
 
 The notice lists the high-cost localities by state, each with the part of the year it counts as high-cost: "The following localities have a federal per diem rate of $280 or more, and are high-cost localities for the specified portion of the calendar year". Check the destination and the travel dates against that list.
 
-**The transition rule through December 31, 2026.** Notice 2026-60 applies to allowances "paid to any employee on or after October 1, 2026, for travel away from home on or after October 1, 2026", and refers to Revenue Procedure 2019-48 for transition rules covering the last three months of 2026. Publication 463 explains them:
+**The transition rule through December 31, 2026.** Notice 2026-60 applies to allowances "paid to any employee on or after October 1, 2026, for travel away from home on or after October 1, 2026", and refers to [Revenue Procedure 2019-48](https://www.irs.gov/irb/2019-51_IRB#REV-PROC-2019-48) for transition rules covering the last three months of 2026. Publication 463 explains them:
 
 > If you use the high-low substantiation method, when new rates become effective (generally, October 1), you can either continue with the rates you used for the first part of the year or change to the new rates. However, you must continue using the high-low method for the rest of the calendar year (through December 31).
 
-It adds: "If you are an employer, you must use the same rates for all employees reimbursed under the high-low method during that calendar year." Employers on the regular GSA rates get the same choice: "for travel by these employees from October 1 through December 31, you can choose to continue using the same per diem rates or use the new rates."
+It adds: "If you are an employer, you must use the same rates for all employees reimbursed under the high-low method during that calendar year." Employers on the regular GSA rates get a similar choice for employees they already reimbursed that way from January through September: "for travel by these employees from October 1 through December 31, you can choose to continue using the same per diem rates or use the new rates." Revenue Procedure 2019-48 (sections 4.06 and 5.04) requires the choice to be applied consistently.
 
 ## First and last day of travel: the 75% rule
 
@@ -85,13 +85,13 @@ The same proration for travel days applies, and "The incidental-expenses-only me
 
 ## Self-employed: the M&IE rate for meals, actual cost for lodging
 
-If you work for yourself, no one pays you a per diem, but you can still use the M&IE rate, which Publication 463 calls the standard meal allowance: "You can use the standard meal allowance whether you are an employee or self-employed, and whether or not you are reimbursed for your traveling expenses." You "must still keep records to prove the time, place, and business purpose of your travel."
+If you work for yourself, you have no employer paying you a per diem, but you can still use the M&IE rate, which Publication 463 calls the standard meal allowance: "You can use the standard meal allowance whether you are an employee or self-employed, and whether or not you are reimbursed for your traveling expenses." You "must still keep records to prove the time, place, and business purpose of your travel."
 
 The lodging half doesn't carry over:
 
 > There is no optional standard lodging amount similar to the standard meal allowance. Your allowable lodging expense deduction is your actual cost.
 
-So a self-employed person deducts the real hotel bill and keeps the receipt. Publication 463 also says: "As a self-employed person, you adequately account by reporting your actual expenses."
+So a self-employed person deducts the real hotel bill and keeps the receipt; the $75 exception never covers lodging.
 
 **The 50% limit applies to the M&IE rate.** Publication 463: "If you use the standard meal allowance method for non-entertainment-related meal expenses and you aren't reimbursed or you are reimbursed under a nonaccountable plan, you can generally deduct only 50% of the standard meal allowance." Employees reimbursed under an accountable plan are exempt: "If you are an employee, you aren't subject to the 50% limit on expenses for which your employer reimburses you under an accountable plan." [Business travel expenses](/guides/business-travel-expenses/) covers the other trip costs, and [self-employed expense tracking](/guides/self-employed-expense-tracking/) covers where they go on Schedule C.
 

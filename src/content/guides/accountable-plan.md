@@ -43,7 +43,7 @@ For travel away from home, the regulation, §1.62-2(e)(2), requires that "inform
 
 > Therefore, each of the elements of an expenditure or use must be substantiated to the payor. It is not sufficient if an employee merely aggregates expenses into broad categories (such as "travel") or reports individual expenses through the use of vague, nondescriptive terms (such as "miscellaneous business expenses").
 
-In practice that means a line-by-line expense report with receipts, which the [expense report guide](/guides/how-to-make-an-expense-report/) walks through, including the $75 receipt threshold and its lodging exception. How long to keep copies is in [which receipts to keep for taxes](/guides/which-receipts-to-keep-for-taxes/).
+In practice that means a report that gives the amount, time, place and business purpose of each trip expense, with receipts where the $75 and transportation exceptions don't apply, which the [expense report guide](/guides/how-to-make-an-expense-report/) walks through, including the $75 receipt threshold and its lodging exception. How long to keep copies is in [which receipts to keep for taxes](/guides/which-receipts-to-keep-for-taxes/).
 
 ## Per diem and mileage allowances
 
@@ -62,7 +62,7 @@ The last item catches relabeled salary. In Publication 463's example, an employe
 
 The cost is payroll tax. Publication 15: "Payments to your employee for travel and other necessary expenses of your business under a nonaccountable plan are wages and are treated as supplemental wages and subject to income, social security, Medicare, and FUTA taxes." On the employee's side, Publication 463 says the employer adds them to pay and reports "the total in box 1 of your Form W-2."
 
-A failure doesn't always taint the whole payment. When an employee substantiates part of an advance and keeps the rest, only the part beyond the substantiated expenses becomes wages. Publication 15 sets the timing: "This amount is subject to income, social security, Medicare, and FUTA taxes for the first payroll period following the end of the reasonable period of time." All payments under an arrangement fail together in two cases: when the arrangement doesn't meet the three rules at all (§1.62-2(c)(3)(i)), and under the anti-abuse rule, §1.62-2(k): "If a payor's reimbursement or other expense allowance arrangement evidences a pattern of abuse of the rules of section 62(c) and this section, all payments made under the arrangement will be treated as made under a nonaccountable plan."
+A failure doesn't always taint the whole payment. When an employee substantiates part of an advance and keeps the rest, only the part beyond the substantiated expenses becomes wages. Publication 15 sets the timing: "This amount is subject to income, social security, Medicare, and FUTA taxes for the first payroll period following the end of the reasonable period of time." All payments under an arrangement fail together when the arrangement doesn't satisfy one or more of the three requirements (§1.62-2(c)(3)(i)), and under the anti-abuse rule, §1.62-2(k): "If a payor's reimbursement or other expense allowance arrangement evidences a pattern of abuse of the rules of section 62(c) and this section, all payments made under the arrangement will be treated as made under a nonaccountable plan."
 
 For employees, the choice is the employer's: "If you are an employee who receives payments under a nonaccountable plan, you can't convert these amounts to payments under an accountable plan by voluntarily accounting to your employer for the expenses and voluntarily returning excess reimbursements to the employer." Most can't deduct the expenses themselves instead; the expense report guide explains the Form 2106 limit.
 
@@ -98,11 +98,13 @@ If the business uses the periodic statement method instead, it might send a quar
 
 ## S corporation owners reimbursing themselves
 
-An owner who works in the business as a corporate officer is its employee. Publication 15: "If the business is incorporated, corporate officers who work in the business are employees of the corporation." The IRS page on [S corporation employees, shareholders and corporate officers](https://www.irs.gov/businesses/small-businesses-self-employed/s-corporation-employees-shareholders-and-corporate-officers) says that when officers perform services and are paid, "those payments are considered wages." It adds: "The fact that an officer is also a shareholder does not change this requirement." None of the sources quoted here carve out a lighter version of the reimbursement rules for owners.
+A sole proprietor or a partner in a partnership isn't an employee of the business (Publication 15: "Generally, people in business for themselves aren't employees."), so there is no accountable plan to run; see the [self-employed expense tracking guide](/guides/self-employed-expense-tracking/).
 
-Two rules matter more for owners than for other staff:
+An owner who works in the business as a corporate officer is its employee. Publication 15: "If the business is incorporated, corporate officers who work in the business are employees of the corporation." The IRS page on [S corporation employees, shareholders and corporate officers](https://www.irs.gov/businesses/small-businesses-self-employed/s-corporation-employees-shareholders-and-corporate-officers) says that when officers perform services and are paid, "those payments are considered wages." It adds: "The fact that an officer is also a shareholder does not change this requirement." An officer who performs no services, or only minor ones, and isn't entitled to pay, isn't an employee on that page's reading. None of the sources quoted here carve out a lighter version of the reimbursement rules for owners.
 
-- **Per diem doesn't excuse you from proof.** Publication 463 treats you as related to your employer if it is "a corporation in which you own, directly or indirectly, more than 10% in value of the outstanding stock". Then: "If you are related to your employer, you must be able to prove your expenses to the IRS even if you have already adequately accounted to your employer and returned any excess reimbursement." Keep the actual receipts.
+Two rules matter more for owners of more than 10% of the stock than for other staff:
+
+- **Per diem doesn't excuse you from proof.** Publication 463 treats you as related to your employer if it is "a corporation in which you own, directly or indirectly, more than 10% in value of the outstanding stock". Then: "If you are related to your employer, you must be able to prove your expenses to the IRS even if you have already adequately accounted to your employer and returned any excess reimbursement." Practical advice: keep the actual receipts.
 - **Salary can't be relabeled.** The rule that a reimbursement "must not be an amount that would have otherwise been paid to the employee as wages" applies to owners too. A reimbursement follows an expense; it doesn't replace pay.
 
 The IRS sources used here don't address an owner approving their own reports. Having someone else review them, where there is someone, is a control, not a stated requirement.
@@ -112,7 +114,7 @@ The IRS sources used here don't address an owner approving their own reports. Ha
 What the sources require the arrangement to do:
 
 - Reimburse only business expenses employees pay or incur while working for you; anything else, like the late-office meals above, is wages.
-- Require line-by-line substantiation (amount, time, place and business purpose for travel), not broad categories.
+- Require substantiation of each expense: amount, time, place and business purpose for travel. Expenses that aren't travel, gifts or car use can't be lumped into broad categories like "travel" or "miscellaneous" (§1.62-2(e)(3)).
 - Set deadlines for accounting and for returning any excess; the safe harbors are 30/60/120 days or quarterly statements with 120 days to respond. Report unreturned excess as wages.
 - Advance only when expenses are expected. Publication 463 describes a travel advance as one where "the allowance is reasonably expected to be no more than your expense."
 - Pay per diem and mileage at or below federal rates, or report the excess as wages.

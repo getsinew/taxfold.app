@@ -102,7 +102,7 @@ What to capture on each work trip. Once per trip: the dates you left and returne
 - **Meals:** the full cost, plus who and why for a business meal.
 - **Other:** baggage and shipping, dry cleaning and laundry, business calls, tips.
 
-Keep the receipt for lodging always, and for anything else at $75 or more, unless it is a transportation cost with no receipt readily available. Below $75 the written record is still required.
+Keep the receipt for lodging always (an employer's accountable-plan per diem is the one exception), and for anything else at $75 or more, unless it is a transportation cost with no receipt readily available. Below $75 the written record is still required.
 
 ## How to calculate business travel expenses
 
@@ -119,13 +119,13 @@ Add up the log, then halve the meals if you deduct the costs yourself. The clien
 | Deductible meals (50% of 104.00) | 52.00 |
 | **Deductible if self-employed (748.18 + 52.00)** | **800.18** |
 
-Over the 3 days, April 13 to 15, that is $284.06 a day, for this trip only.
+The trip total averages $284.06 a day over the 3 days (April 13 to 15), for this trip only.
 
 Instead of actual meals, you can use the standard meal allowance, which Publication 463 says "is the federal M&IE rate" for your destination; employees and the self-employed can both use it. Under one of its methods the departure and return days each count as 3/4 of the daily rate, so this trip is 3/4 + 1 + 3/4 = 2.5 days' worth, still at 50% if you deduct it. Lodging stays at actual cost. See [per diem rates](/guides/per-diem-rates/).
 
 ## Turning a trip into an expense report
 
-- **Employees:** the log becomes your expense report: the trip's purpose at the top, one line per expense with its receipt, any advance subtracted, and meals at what you paid (the 50% limit applies to their "unreimbursed cost"). Under an accountable plan, accounting "within 60 days after they were paid or incurred" counts as reasonable, and your employer "shouldn't include any reimbursements in your income in box 1 of your Form W-2." See [accountable plans](/guides/accountable-plan/) and [how to make an expense report](/guides/how-to-make-an-expense-report/).
+- **Employees:** the log becomes your expense report: the trip's purpose at the top, one line per expense with its receipt, any advance subtracted, and meals at what you paid (the 50% limit applies only to the part your employer doesn't reimburse, not to an accountable-plan reimbursement). Under an accountable plan, accounting "within 60 days after they were paid or incurred" counts as reasonable, and your employer "shouldn't include any reimbursements in your income in box 1 of your Form W-2." See [accountable plans](/guides/accountable-plan/) and [how to make an expense report](/guides/how-to-make-an-expense-report/).
 - **Self-employed:** there is no one to submit to. The log and receipts are the record, and the deductible total goes on Schedule C line 24a (748.18) and line 24b (52.00). Billing a client for the trip is covered in the [expense report guide](/guides/how-to-make-an-expense-report/).
 
 ## Receipts in another currency

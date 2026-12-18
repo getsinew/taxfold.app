@@ -77,7 +77,7 @@ A trip log can be as simple as this, one line per expense, with the trip's purpo
 | Apr 15 | Hotel, 2 nights | 412.88 | Boston | Yes, itemized folio |
 | Apr 15 | Taxi to airport | 36.00 | Boston | Yes |
 
-Trip purpose at the top: "Quarterly planning meeting, client office." For the client lunch, the business purpose should say who you met and why, in a few words. If the trip is reimbursed, the same log becomes your [expense report](/guides/how-to-make-an-expense-report/).
+Trip purpose at the top: "Quarterly planning meeting, client office." For the client lunch, the business purpose should say who you met and why, in a few words. If the trip is reimbursed, the same log becomes your [expense report](/guides/how-to-make-an-expense-report/); the free [expense report template](/tools/expense-report-template/) turns it into a printable report or a CSV.
 
 ## Which receipts to keep
 

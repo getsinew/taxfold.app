@@ -1,0 +1,219 @@
+---
+import Base from '../../layouts/Base.astro';
+import { CATEGORIES } from '../../lib/expense-report.mjs';
+
+const BLANK_ROWS = 12;
+const SHEET_FIELDS = [
+  { key: 'name', label: 'Name' },
+  { key: 'employer', label: 'Employer or client' },
+  { key: 'approver', label: 'Approver' },
+  { key: 'period', label: 'Report period' },
+  { key: 'purpose', label: 'Purpose or trip' },
+  { key: 'currency', label: 'Currency' },
+];
+const COLUMNS = [
+  { label: 'Date', numeric: false },
+  { label: 'Merchant or description', numeric: false },
+  { label: 'Category', numeric: false },
+  { label: 'Business purpose', numeric: false },
+  { label: 'Amount', numeric: true },
+];
+---
+<Base
+  title="Expense report template: fill in, print or save as CSV · Taxfold"
+  description="A free expense report template. Fill it in on this page, see totals by category and the amount due, then print it, save it as a PDF or download a CSV."
+  appBanner={false}
+>
+  <div class="tool" data-expense-report>
+    <div class="tool-intro prose">
+      <h1>Expense report template</h1>
+      <p class="text-lg">
+        Fill in an expense report on this page, then print it, save it as a PDF or download it as a CSV file. It is
+        free, and what you type never leaves your browser.
+      </p>
+
+      <h2>What an expense report needs</h2>
+      <ul>
+        <li><strong>Who and when:</strong> your name, the report period or trip dates, and who approves it.</li>
+        <li><strong>Business purpose:</strong> one line for the whole report, and a few words per item where it isn’t obvious.</li>
+        <li><strong>One line per expense:</strong> date, merchant, category and amount.</li>
+        <li><strong>Advances:</strong> any cash advance or per diem already paid to you, so the report accounts for it.</li>
+        <li><strong>Total:</strong> expenses minus advances, which is what you are owed or what you owe back.</li>
+      </ul>
+      <p>
+        Receipts go with the report, one per line, matched by date and amount. Which small expenses can go without one is
+        your employer’s policy. This page doesn’t handle receipts, so keep them together with the printed or exported
+        report.
+      </p>
+      <p>
+        Your employer’s form or expense system decides the layout, so ask for it first. Use this template when you
+        have none, or to get the numbers right before you copy them across. The US federal time limits for submitting a
+        report and returning an advance (the accountable-plan rules) are in
+        <a href="/guides/how-to-make-an-expense-report/">how to make an expense report for reimbursement</a>.
+      </p>
+    </div>
+
+    <form class="tool-editor screen-only" id="editor" aria-labelledby="editor-title" novalidate hidden>
+      <h2 id="editor-title">Fill in your report</h2>
+      <p class="tool-note">
+        Nothing you type is sent, saved or kept: it lives in this page until you reload or close it. Download the CSV
+        to keep a copy.
+      </p>
+
+      <fieldset class="tool-card">
+        <legend>Report details</legend>
+        <div class="tool-details">
+          <div class="field">
+            <label class="field-label" for="f-name">Name</label>
+            <input class="field-input" id="f-name" data-field="name" type="text" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="f-employer">Employer or client</label>
+            <input class="field-input" id="f-employer" data-field="employer" type="text" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="f-approver">Approver</label>
+            <input class="field-input" id="f-approver" data-field="approver" type="text" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="f-currency">Currency</label>
+            <input class="field-input" id="f-currency" data-field="currency" type="text" maxlength="8" autocomplete="off" aria-describedby="f-currency-hint" />
+            <p class="field-hint" id="f-currency-hint">For example USD or EUR. All amounts use this one currency.</p>
+          </div>
+          <div class="field">
+            <label class="field-label" for="f-period-from">Period from</label>
+            <input class="field-input" id="f-period-from" data-field="periodFrom" type="date" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="f-period-to">Period to</label>
+            <input class="field-input" id="f-period-to" data-field="periodTo" type="date" autocomplete="off" aria-describedby="f-period-to-error" />
+            <p class="field-error" id="f-period-to-error" hidden></p>
+          </div>
+          <div class="field field-wide">
+            <label class="field-label" for="f-purpose">Purpose or trip</label>
+            <input class="field-input" id="f-purpose" data-field="purpose" type="text" autocomplete="off" aria-describedby="f-purpose-hint" />
+            <p class="field-hint" id="f-purpose-hint">One line for the whole report, for example “Client workshop, Denver”.</p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="tool-card">
+        <legend>Expense lines</legend>
+        <p class="field-hint" id="lines-hint">
+          One line per expense. Press Enter in a date, text or amount field to move to the same field on the next line, or to
+          add a line from the last one.
+        </p>
+        <ol class="lines" id="lines" aria-describedby="lines-hint"></ol>
+        <button type="button" class="btn-secondary" id="new-line">Add line</button>
+      </fieldset>
+
+      <fieldset class="tool-card">
+        <legend>Advance</legend>
+        <div class="tool-details">
+          <div class="field">
+            <label class="field-label" for="f-advance">Advance received</label>
+            <input class="field-input" id="f-advance" data-field="advance" type="text" inputmode="decimal" autocomplete="off" aria-describedby="f-advance-hint f-advance-error" />
+            <p class="field-hint" id="f-advance-hint">Cash advance or per diem already paid to you. Leave empty if none.</p>
+            <p class="field-error" id="f-advance-error" hidden></p>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="tool-result">
+        <div class="tool-status">
+          <p class="tool-glance" id="glance" role="status"></p>
+          <p class="tool-message" id="action-message" role="status"></p>
+        </div>
+        <ul class="tool-issues" id="issues" hidden></ul>
+        <div class="tool-actions">
+          <button type="button" class="btn-primary" id="print-report">Print or save as PDF</button>
+          <button type="button" class="btn-secondary" id="download-csv">Download CSV</button>
+          <button type="button" class="btn-secondary" id="start-over">Start over</button>
+        </div>
+        <div class="tool-confirm callout" id="confirm-export" role="group" aria-labelledby="confirm-export-text" hidden>
+          <p id="confirm-export-text"></p>
+          <div class="tool-actions">
+            <button type="button" class="btn-secondary" id="confirm-export-yes">Print anyway</button>
+            <button type="button" class="btn-secondary" id="confirm-export-no">Go back and fix</button>
+          </div>
+        </div>
+        <div class="tool-confirm callout" id="confirm-clear" role="group" aria-labelledby="confirm-clear-text" hidden>
+          <p id="confirm-clear-text">Clear everything you have entered? This can’t be undone.</p>
+          <div class="tool-actions">
+            <button type="button" class="btn-secondary" id="confirm-clear-yes">Yes, clear it</button>
+            <button type="button" class="btn-secondary" id="confirm-clear-no">Keep my report</button>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <noscript>
+      <p class="tool-note screen-only">
+        With JavaScript on, this page fills in the report below as you type. Without it, print this page and fill in
+        the blank report by hand.
+      </p>
+    </noscript>
+
+    <section class="report-sheet" id="report-sheet" aria-labelledby="sheet-title">
+      <h2 id="sheet-title">Expense report</h2>
+      <p class="tool-note screen-only" id="sheet-note">A blank report. Print this page to fill it in by hand.</p>
+
+      <dl class="sheet-details">
+        {SHEET_FIELDS.map(({ key, label }) => (
+          <div class="sheet-detail">
+            <dt>{label}</dt>
+            <dd data-sheet={key}></dd>
+          </div>
+        ))}
+      </dl>
+
+      <div class="sheet-scroll" role="region" tabindex="0" aria-label="Expense lines (table)">
+        <table class="sheet-table">
+          <caption class="sr-only">Expense lines</caption>
+          <thead>
+            <tr>
+              {COLUMNS.map(({ label, numeric }) => <th scope="col" class={numeric ? 'num' : undefined}>{label}</th>)}
+            </tr>
+          </thead>
+          <tbody data-sheet="lines">
+            {Array.from({ length: BLANK_ROWS }, () => (
+              <tr class="blank">
+                {COLUMNS.map(({ numeric }) => <td class={numeric ? 'num' : undefined}></td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sheet-totals">
+        <div>
+          <h3>Subtotals by category</h3>
+          <table class="sheet-table sheet-summary">
+            <caption class="sr-only">Subtotals by category</caption>
+            <tbody data-sheet="subtotals">
+              {CATEGORIES.map((category) => (
+                <tr class="blank"><th scope="row">{category}</th><td class="num"></td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <table class="sheet-table sheet-summary">
+          <caption class="sr-only">Report total</caption>
+          <tbody>
+            <tr class="blank"><th scope="row">Total expenses</th><td class="num" data-sheet="total"></td></tr>
+            <tr class="blank"><th scope="row">Less advance received</th><td class="num" data-sheet="advance"></td></tr>
+            <tr class="blank sheet-balance"><th scope="row" data-sheet="balance-label">Due to you, or owed back</th><td class="num" data-sheet="balance"></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="sheet-sign">
+        Signed <span class="sheet-sign-line"></span> Date <span class="sheet-sign-line"></span>
+      </p>
+    </section>
+  </div>
+
+  <script>
+    import '../../scripts/expense-report.ts';
+  </script>
+</Base>

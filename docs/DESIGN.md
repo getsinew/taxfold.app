@@ -58,7 +58,7 @@ Aaker personality: **Sincerity + Competence**, low Excitement.
 | P1 | **Paper, not platform** | Warm paper ground and ink text. One deep green accent. No gradients, no glassmorphism, no stock photos of laptops. Serif display headings carry the editorial and archival tone. |
 | P2 | **Show the absence** | The proof section is a two-column "What it does / What it leaves out" ledger. The difference is carried by headings and words, never by colour alone. |
 | P3 | **Cite, don't claim** | Long tables and quotes are first-class, readable components (horizontal scroll, tabular numbers, quote blocks). Links are always underlined. |
-| P4 | **The page has manners** | No pop-ups, no cookie banner (none is needed: no cookies and no analytics script; the Cloudflare beacon was removed 2026-11-06 because ePrivacy Art. 5(3) would require consent for it), no chat widget, no autoplay, no scroll-jacking. The only JavaScript is the optional copy button. |
+| P4 | **The page has manners** | No pop-ups, no cookie banner (none is needed: no cookies and no analytics script; the Cloudflare beacon was removed 2026-11-06 because ePrivacy Art. 5(3) would require consent for it), no chat widget, no autoplay, no scroll-jacking. The only JavaScript is the optional copy button on guides and the script of a tool page (§ 4.9), and neither touches storage or the network. |
 | P5 | **One accent, used for action** | Brand green appears only on links, the one primary button, the focus ring, the current-page marker, the status pill and the maker note. Never on non-interactive text that could pass for a link. |
 
 **Brand voice** (it carries over to the app's microcopy):
@@ -330,6 +330,15 @@ The page is `noindex` and stays out of the sitemap (already tested).
 | 404 | N/A | 0 guides: the section-2 list is omitted | — (it *is* the error state) | § 4.7 |
 | Copy button (the only runtime UI) | N/A: the clipboard write is instant | — | "Press Ctrl+C to copy" (§ 5.7) | "Copied" |
 
+### 4.9 Tools `/tools/<name>/`
+
+A tool is a free in-browser utility, not a guide: it lives in `src/pages/tools/`, counts toward no guide cap, and is **not part of any launch CTA**. A tool page renders no `LaunchCta`, badge, status pill, maker note or Smart App Banner (`<Base appBanner={false}>`), in any launch state, so the day-60 CTA ratio stays guide-only. It carries one plain text link to the guide it supports.
+
+- **Works without JavaScript:** a short intro and a blank, printable version of the output. The script enhances; it never gates content.
+- **Client-side only:** no network call, no storage (not even `localStorage`: the privacy page promises none), no third-party script. Data lives in the page until it is reloaded, and a native leave-confirmation protects typed data.
+- **Print:** the print stylesheet prints the output sheet alone, black on white in either colour scheme.
+- First tool: `/tools/expense-report-template/` (logic `src/lib/expense-report.mjs`, script `src/scripts/expense-report.ts`). Its page is dated by git from the page, the script and the logic module together (`TOOL_SOURCES` in `src/lib/lastmod.mjs`).
+
 ---
 
 ## 5. Components (props · states · interactions · accessibility)
@@ -407,7 +416,7 @@ drives the hero CTA, the status pill, the maker-note status line, the Smart App 
 |---|---|---|---|---|
 | `pre-beta` (now) | Button "Read the receipt guides" → `#guides` | Link "What the app will and won't collect" → `/privacy/#app` | "In development · not on the App Store yet" | — |
 | `beta` | Button "Join the TestFlight beta" → `TESTFLIGHT_URL` (↗, same tab) | "Read the receipt guides" | "Public beta · free while in testing" | Helper below the button: "Needs an iPhone with iOS <min> and Apple's free TestFlight app." |
-| `released` | Apple's official "Download on the App Store" badge (black on light, white on dark, unmodified artwork, 48px tall, ≥40px is Apple's minimum), campaign link `…/id<ID>?pt=<pt>&ct=site&mt=8`. Without `pt` (launch day) the link is `https://apps.apple.com/app/id<ID>` with no query | "Read the receipt guides" | Pill removed | `<meta name="apple-itunes-app" content="app-id=<ID>, app-argument=<canonical>">` on every page. Price line "Free for your first 40 receipts, then $39.99 once. No subscription." (free-tier N disclosed next to the price, operator decision 2026-11-07: surprise pricing is the top low-star theme) A guide's maker-note button carries the campaign token of its cluster (the first `cluster` entry without `core:`), not a per-page one |
+| `released` | Apple's official "Download on the App Store" badge (black on light, white on dark, unmodified artwork, 48px tall, ≥40px is Apple's minimum), campaign link `…/id<ID>?pt=<pt>&ct=site&mt=8`. Without `pt` (launch day) the link is `https://apps.apple.com/app/id<ID>` with no query | "Read the receipt guides" | Pill removed | `<meta name="apple-itunes-app" content="app-id=<ID>, app-argument=<canonical>">` on every page except a tool page (§ 4.9). Price line "Free for your first 40 receipts, then $39.99 once. No subscription." (free-tier N disclosed next to the price, operator decision 2026-11-07: surprise pricing is the top low-star theme) A guide's maker-note button carries the campaign token of its cluster (the first `cluster` entry without `core:`), not a per-page one |
 
 `APP_STORE_PT` is optional: Apple issues it only once App Store Connect shows the Campaigns tab, at least 24 hours after release.
 Apple's badge rules (App Store marketing guidelines): one badge per layout, never modified, minimum clear space ¼ of the

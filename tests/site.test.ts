@@ -13,6 +13,8 @@ import {
   guideFiles,
   lastEdited,
   lastmodForPath,
+  sourcesForPath,
+  TOOL_SOURCES,
 } from '../src/lib/lastmod.mjs';
 import { launchView } from '../src/lib/launch-state.mjs';
 
@@ -23,6 +25,8 @@ const SITE = 'https://taxfold.app';
 const view = launchView();
 const released = view.state === 'released';
 const STATIC_PATHS = ['/', '/about/', '/contact/', '/how-we-write/', '/privacy/'];
+// Tools are not guides: they stay out of the guide-URL cap and carry no launch CTA (tests/tool-page.test.ts).
+const TOOL_PATHS = ['/tools/expense-report-template/'];
 
 const read = (rel: string) => readFileSync(join(DIST, rel), 'utf8');
 const html = (path: string) => read(join(path, 'index.html'));
@@ -32,7 +36,7 @@ const text = (path: string) =>
     .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ');
 const guidePaths = () => guideFiles(ROOT).map((f) => `/guides/${f.split('/').pop()!.replace(/\.md$/, '')}/`);
-const allPaths = () => [...STATIC_PATHS, ...guidePaths()];
+const allPaths = () => [...STATIC_PATHS, ...TOOL_PATHS, ...guidePaths()];
 
 const sitemapEntries = () =>
   [...read('sitemap-0.xml').matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, body]) => ({
@@ -56,6 +60,23 @@ describe('sitemap', () => {
       const path = new URL(loc!).pathname;
       expect(lastmod, loc).toBe(lastmodForPath(path, ROOT).toISOString());
     }
+  });
+
+  it('dates a tool by its page, its script and its logic module, whichever moved last', () => {
+    expect(sourcesForPath('/tools/expense-report-template/')).toEqual([
+      'src/pages/tools/expense-report-template.astro',
+      'src/scripts/expense-report.ts',
+      'src/lib/expense-report.mjs',
+    ]);
+    expect(sourcesForPath('/about/')).toEqual(['src/pages/about.astro']);
+  });
+
+  it('has a TOOL_SOURCES entry, with real files, for every page under src/pages/tools/', () => {
+    const tools = readdirSync(join(ROOT, 'src/pages/tools')).filter((f) => f.endsWith('.astro')).map((f) => `tools/${f.replace(/\.astro$/, '')}`);
+    expect(tools.length).toBeGreaterThan(0);
+    expect(Object.keys(TOOL_SOURCES).sort()).toEqual(tools.sort());
+    for (const files of Object.values(TOOL_SOURCES)) for (const file of files) expect(existsSync(join(ROOT, file)), file).toBe(true);
+    expect(TOOL_PATHS.map((p) => p.replace(/^\/|\/$/g, '')).sort()).toEqual(tools);
   });
 
   it('dates the landing page by its own file and the guides directory, deletions included', () => {
@@ -177,10 +198,15 @@ describe('every page', () => {
     }
   });
 
+  it('links every tool from the home page, so no tool is an orphan', () => {
+    const home = html('/');
+    for (const path of TOOL_PATHS) expect(home, path).toContain(`href="${path}"`);
+  });
+
   it('carries the App Store badge, link and banner only once released', () => {
     for (const path of allPaths()) {
       const page = html(path);
-      expect(/apple-itunes-app/.test(page), path).toBe(released);
+      expect(/apple-itunes-app/.test(page), path).toBe(released && !TOOL_PATHS.includes(path));
       expect(/Download Taxfold on the App Store/.test(page), path).toBe(released && path === '/');
       if (!released) expect(page, path).not.toMatch(/apps\.apple\.com/i);
     }

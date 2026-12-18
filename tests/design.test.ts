@@ -135,12 +135,12 @@ describe('every built page', () => {
     expect(read('privacy/index.html')).toMatch(/<a href="\/privacy\/" class="nav-link" aria-current="page">/);
   });
 
-  it('ships script only where the copy button needs it', () => {
+  it('ships script only where the copy button or a tool needs it', () => {
     for (const { file, html } of builtPages()) {
       const scripts = [...html.matchAll(/<script\b([^>]*)>/g)].map(([, attrs]) => attrs.trim());
-      const isGuide = file.startsWith('guides/');
+      const takesScript = file.startsWith('guides/') || file.startsWith('tools/');
       for (const attrs of scripts) {
-        expect(attrs.includes('application/ld+json') || (isGuide && attrs.includes('type="module"')), `${file}: ${attrs}`).toBe(true);
+        expect(attrs.includes('application/ld+json') || (takesScript && attrs.includes('type="module"')), `${file}: ${attrs}`).toBe(true);
       }
     }
   });

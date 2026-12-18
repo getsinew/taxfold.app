@@ -58,6 +58,11 @@ export const guideFiles = (cwd = process.cwd()) => {
     .map((f) => `${GUIDES_DIR}/${f}`);
 };
 
+// A tool page behaves according to its script and its logic module, so an edit to either dates the page too.
+export const TOOL_SOURCES = {
+  'tools/expense-report-template': ['src/scripts/expense-report.ts', 'src/lib/expense-report.mjs'],
+};
+
 // The landing page lists every guide, so adding, editing or deleting a guide changes the landing page too:
 // it is dated by the guides directory as a whole, which a deletion also moves.
 export function sourcesForPath(pathname, cwd = process.cwd()) {
@@ -65,7 +70,7 @@ export function sourcesForPath(pathname, cwd = process.cwd()) {
   if (path === '') return ['src/pages/index.astro', GUIDES_DIR];
   const guide = path.match(/^guides\/([^/]+)$/);
   if (guide) return [`${GUIDES_DIR}/${guide[1]}.md`];
-  return [`src/pages/${path}.astro`];
+  return [`src/pages/${path}.astro`, ...(TOOL_SOURCES[path] ?? [])];
 }
 
 export function lastmodForPath(pathname, cwd = process.cwd()) {

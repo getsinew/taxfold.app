@@ -8,7 +8,7 @@ An expense report lists business costs you paid yourself and asks whoever owes t
 
 ## What goes in an expense report
 
-Publication 463 says: "Your employer should tell you what method of reimbursement is used and what records you must provide." Ask for the form or the system first. Whatever the format, a report carries the same parts:
+Publication 463 says: "Your employer should tell you what method of reimbursement is used and what records you must provide." Ask for the form or the system first; if there isn't one, the free [expense report template](/tools/expense-report-template/) has these parts and adds up the totals in your browser. Whatever the format, a report carries the same parts:
 
 | Part | What to enter | Why |
 |---|---|---|

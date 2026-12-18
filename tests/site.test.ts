@@ -198,6 +198,11 @@ describe('every page', () => {
     }
   });
 
+  it('links every tool from the home page, so no tool is an orphan', () => {
+    const home = html('/');
+    for (const path of TOOL_PATHS) expect(home, path).toContain(`href="${path}"`);
+  });
+
   it('carries the App Store badge, link and banner only once released', () => {
     for (const path of allPaths()) {
       const page = html(path);

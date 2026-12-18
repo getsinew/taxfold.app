@@ -6,7 +6,9 @@ cluster: "core:receipts-for-taxes, core:expense-tax-deductions"
 
 Keep a receipt when it backs up something on your federal tax return: income you report, or a deduction or credit you claim. That one test answers most versions of the question, the grocery one included. Everything here is US federal (IRS) rules; state rules vary, so check your state separately.
 
-## The rule behind every receipt
+## What receipts you can use for your taxes
+
+You can use any receipt that supports a deduction or credit you claim. [Publication 17, Your Federal Income Tax](https://www.irs.gov/publications/p17) (2025), says "you should keep all receipts, canceled checks or other proof of payment, and any other records to support any deductions or credits you claim." You don't claim the receipt itself; you claim the deduction, and the receipt is the proof.
 
 The IRS does not ask for any particular filing system. [Publication 552, Recordkeeping for Individuals](https://www.irs.gov/pub/irs-pdf/p552.pdf) (last revised January 2011) says:
 
@@ -17,9 +19,9 @@ For expenses, its basic records are sales slips, invoices, receipts, canceled ch
 - **Proof of payment is not proof of a deduction.** Publication 552 says "Proof of payment alone is not proof that the item claimed on your return is allowable." A card statement shows you paid a store. The receipt shows what you bought.
 - **No records can cost money.** "If you cannot produce the correct documents, you may have to pay additional tax and be subject to penalties."
 
-## Grocery receipts and other personal purchases
+## Should you keep grocery receipts for taxes?
 
-For most people, grocery receipts have no federal tax use. Groceries are a personal expense, and the IRS's list of [nondeductible expenses in Publication 529](https://www.irs.gov/publications/p529) (Rev. 12/2020) includes "Personal, living, or family expenses." For business owners, [Publication 334, Tax Guide for Small Business](https://www.irs.gov/publications/p334), lists "Personal, living, and family expenses" among the things you usually can't deduct as business expenses.
+Usually not: for most people, grocery receipts have no federal tax use. Groceries are a personal expense, and the IRS's list of [nondeductible expenses in Publication 529](https://www.irs.gov/publications/p529) (Rev. 12/2020) includes "Personal, living, or family expenses." For business owners, [Publication 334, Tax Guide for Small Business](https://www.irs.gov/publications/p334), lists "Personal, living, and family expenses" among the things you usually can't deduct as business expenses.
 
 There is one case in the IRS instructions where a grocery receipt matters, and it is about the sales tax printed on it, not the food. If you itemize deductions, you can choose to deduct state and local general sales taxes instead of state and local income taxes ([IRS Topic 503, Deductible Taxes](https://www.irs.gov/taxtopics/tc503)). The [Instructions for Schedule A](https://www.irs.gov/instructions/i1040sca) give two ways to figure that deduction: your actual expenses or the IRS's optional sales tax tables. For the actual-expenses method:
 
@@ -42,6 +44,7 @@ Travel, gifts and transportation have their own rules, in [Publication 463, Trav
 - **The $75 exception.** Documentary evidence isn't needed if "Your expense, other than lodging, is less than $75," or if you have "a transportation expense for which a receipt isn't readily available." Lodging is left out of the $75 rule, so keep hotel receipts whatever the amount.
 - **You still need a written record.** The exception covers the receipt, not the log. Publication 463 says to keep the proof "in an account book, diary, log, statement of expense, trip sheets, or similar record," and that "You can't deduct amounts that you approximate or estimate." A record you prepare on a computer counts as adequate.
 - **What a good receipt shows.** Documentary evidence "will ordinarily be considered adequate if it shows the amount, date, place, and essential character of the expense." A restaurant receipt for a business meal should show the restaurant's name and location, the number of people served, and the date and amount.
+- **Employees who are reimbursed.** Publication 463 says employees who give their records to their employer and are reimbursed "generally don't have to keep copies of this information." That changes if, among other cases, your expenses are reimbursed under a nonaccountable plan or you claim more than you were reimbursed; [accountable plans](/guides/accountable-plan/) explains the difference. A [per diem](/guides/per-diem-rates/) can replace meal receipts, but not the record of time, place and business purpose.
 
 If you track expenses through the year rather than at tax time, the [self-employed expense tracking guide](/guides/self-employed-expense-tracking/) covers a routine for it.
 
@@ -53,9 +56,13 @@ Even without a business, some personal costs need paperwork when you claim them:
 - **Other deductions and credits.** Publication 552 lists specific records for items such as medical expenses, education expenses, energy-efficient purchases, and mortgage interest (Form 1098).
 - **Wage and income forms.** Keep Forms W-2 and 1099. Publication 552 adds: "If you receive a Form W-2, keep Copy C until you begin receiving social security benefits."
 
+## Submitting receipts with your return
+
+You generally keep receipts rather than send them in. Publication 552 says "You must keep records in case the IRS has a question about an item on your return," and that if the IRS examines your return, "you may be asked to explain the items reported." What goes with a paper return is forms: Publication 17 says you "may have to complete additional schedules and forms and attach them to your paper return," and for e-filed returns, "There's nothing to attach or mail, not even your Forms W-2." A few deductions do need a document filed with the return. For a donated car claimed at more than $500, Publication 526 says "If you don't attach Form 1098-C (or other statement), you can't deduct your contribution."
+
 ## How long to keep receipts
 
-The IRS page [How long should I keep records?](https://www.irs.gov/businesses/small-businesses-self-employed/how-long-should-i-keep-records) ties the answer to the period of limitations:
+Generally 3 years from the date you filed the return they support, and longer in the cases listed below. The IRS page [How long should I keep records?](https://www.irs.gov/businesses/small-businesses-self-employed/how-long-should-i-keep-records) ties the answer to the period of limitations:
 
 > Generally, you must keep your records that support an item of income, deduction or credit shown on your tax return until the period of limitations for that tax return runs out.
 

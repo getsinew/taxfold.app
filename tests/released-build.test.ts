@@ -85,6 +85,20 @@ describe('released state, launch day: an App Store id and no provider token yet'
   });
 });
 
+describe('beta state', () => {
+  let build: ReturnType<typeof buildReleased>;
+  beforeAll(() => {
+    build = buildReleased({ TAXFOLD_LAUNCH_STATE: 'beta', TAXFOLD_TESTFLIGHT_URL: 'https://testflight.apple.com/join/abc' });
+  }, BUILD_TIMEOUT);
+
+  it('builds, and keeps the expense report tool out of the beta CTA, pill and banner', () => {
+    expect(build.run.status, build.run.stderr).toBe(0);
+    const tool = build.page('/tools/expense-report-template/');
+    expect(tool).not.toMatch(/Join the TestFlight beta|testflight\.apple\.com|class="pill"|Public beta|apple-itunes-app|maker-note/);
+    expect(build.page('/')).toContain('Join the TestFlight beta');
+  });
+});
+
 describe('released state, once the provider token exists', () => {
   let build: ReturnType<typeof buildReleased>;
   beforeAll(() => {

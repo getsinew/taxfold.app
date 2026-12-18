@@ -150,6 +150,84 @@ describe.skipIf(!chrome)('the expense report tool, in a browser', () => {
     expect(await tab.eval('document.getElementById("action-message").textContent')).toBe('Saved expense-report-2026-03-09.csv to your downloads.');
   });
 
+  it('marks an unreadable amount "(not counted)" on the sheet, and asks before printing or downloading while one exists', async () => {
+    const tab = await openTool();
+    await fill(tab, 'line-1-merchant', 'A');
+    await fill(tab, 'line-1-amount', '1.234');
+    await fill(tab, 'line-2-merchant', 'B');
+    await fill(tab, 'line-2-amount', '20');
+    expect(await tab.eval('document.querySelector("[data-sheet=lines] tr:nth-child(1) td:last-child").textContent')).toBe('1.234 (not counted)');
+    expect(await sheetText(tab, 'total')).toBe('20.00');
+    await tab.eval('window.__printed = 0; window.print = () => { window.__printed += 1; }');
+
+    await tab.eval('document.getElementById("print-report").click()');
+    expect(await tab.eval('document.getElementById("confirm-export").hidden')).toBe(false);
+    expect(await tab.eval('window.__printed')).toBe(0);
+    expect(await focusedId(tab)).toBe('confirm-export-no');
+    expect(await tab.eval('document.getElementById("confirm-export-yes").textContent')).toBe('Print anyway');
+    expect(await tab.eval('document.getElementById("confirm-export-text").textContent')).toMatch(/1 amount needs checking.*“not counted”/);
+
+    await tab.eval('document.getElementById("confirm-export-no").click()');
+    expect(await focusedId(tab)).toBe('line-1-amount');
+    expect(await tab.eval('window.__printed')).toBe(0);
+
+    await tab.eval('document.getElementById("print-report").click()');
+    await tab.eval('document.getElementById("confirm-export-yes").click()');
+    expect(await tab.eval('window.__printed')).toBe(1);
+    expect(await focusedId(tab)).toBe('print-report');
+
+    await tab.eval('document.getElementById("download-csv").click()');
+    expect(await tab.eval('document.getElementById("confirm-export-yes").textContent')).toBe('Download anyway');
+    await tab.key('Escape');
+    expect(await tab.eval('document.getElementById("confirm-export").hidden')).toBe(true);
+    expect(await focusedId(tab)).toBe('download-csv');
+
+    await tab.eval('document.getElementById("line-1-amount").value = "1.50"; document.getElementById("line-1-amount").dispatchEvent(new Event("input", { bubbles: true }))');
+    await tab.eval('document.getElementById("print-report").click()');
+    expect(await tab.eval('document.getElementById("confirm-export").hidden')).toBe(true);
+    expect(await tab.eval('window.__printed')).toBe(2);
+  });
+
+  it('keeps the flag on a line that is still unreadable after a line is added or removed', async () => {
+    const tab = await openTool();
+    await fill(tab, 'line-1-merchant', 'A');
+    await fill(tab, 'line-1-amount', 'ten');
+    await tab.eval('document.getElementById("line-1-amount").dispatchEvent(new Event("change", { bubbles: true }))');
+    await tab.eval('document.getElementById("new-line").click()');
+    expect(await tab.eval('document.getElementById("line-1-amount").getAttribute("aria-invalid")')).toBe('true');
+    expect(await tab.eval('document.getElementById("line-1-amount-error").hidden')).toBe(false);
+    await tab.eval('document.querySelector("[data-remove=\\"2\\"]").click()');
+    expect(await tab.eval('document.getElementById("line-1-amount").getAttribute("aria-invalid")')).toBe('true');
+    expect(await tab.eval('document.getElementById("line-2-amount").getAttribute("aria-invalid")')).toBe(null);
+  });
+
+  it('leaves the download URL alive for 30 seconds, not for the length of the click', async () => {
+    const tab = await openTool();
+    const revoked = await tab.eval<number>(`new Promise((resolve) => {
+      window.__revoked = 0;
+      URL.revokeObjectURL = () => { window.__revoked += 1; };
+      document.addEventListener('click', (event) => { if (event.target.closest && event.target.closest('a[download]')) event.preventDefault(); }, true);
+      document.getElementById('download-csv').click();
+      setTimeout(() => resolve(window.__revoked), 300);
+    })`);
+    expect(revoked).toBe(0);
+  });
+
+  it('says "at most 100 lines" only when Enter would have added the 101st, not on Enter mid-list', async () => {
+    const tab = await openTool();
+    await tab.eval('for (let i = 0; i < 97; i++) document.getElementById("new-line").click()');
+    expect(await lineCount(tab)).toBe(100);
+    await tab.eval('document.getElementById("action-message").textContent = ""');
+    await focus(tab, 'line-50-merchant');
+    await tab.key('Enter');
+    expect(await focusedId(tab)).toBe('line-51-merchant');
+    expect(await tab.eval('document.getElementById("action-message").textContent')).toBe('');
+    await focus(tab, 'line-100-merchant');
+    await tab.key('Enter');
+    expect(await lineCount(tab)).toBe(100);
+    expect(await tab.eval('document.getElementById("action-message").textContent')).toMatch(/at most 100 lines/);
+  });
+
   it('asks before clearing, defaults to keeping the report, and closes on Escape', async () => {
     const tab = await openTool();
     await fill(tab, 'f-name', 'Keep me');

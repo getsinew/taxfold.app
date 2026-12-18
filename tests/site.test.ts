@@ -14,6 +14,7 @@ import {
   lastEdited,
   lastmodForPath,
   sourcesForPath,
+  TOOL_SOURCES,
 } from '../src/lib/lastmod.mjs';
 import { launchView } from '../src/lib/launch-state.mjs';
 
@@ -68,6 +69,14 @@ describe('sitemap', () => {
       'src/lib/expense-report.mjs',
     ]);
     expect(sourcesForPath('/about/')).toEqual(['src/pages/about.astro']);
+  });
+
+  it('has a TOOL_SOURCES entry, with real files, for every page under src/pages/tools/', () => {
+    const tools = readdirSync(join(ROOT, 'src/pages/tools')).filter((f) => f.endsWith('.astro')).map((f) => `tools/${f.replace(/\.astro$/, '')}`);
+    expect(tools.length).toBeGreaterThan(0);
+    expect(Object.keys(TOOL_SOURCES).sort()).toEqual(tools.sort());
+    for (const files of Object.values(TOOL_SOURCES)) for (const file of files) expect(existsSync(join(ROOT, file)), file).toBe(true);
+    expect(TOOL_PATHS.map((p) => p.replace(/^\/|\/$/g, '')).sort()).toEqual(tools);
   });
 
   it('dates the landing page by its own file and the guides directory, deletions included', () => {

@@ -3,12 +3,14 @@
 import {
   CATEGORIES,
   addLine,
+  advanceCellText,
   balanceFor,
   blankReport,
   csvFileName,
   enterTarget,
   formatCents,
   isBlankLine,
+  lineAmountText,
   parseAmount,
   periodIssue,
   periodText,
@@ -23,6 +25,8 @@ type Line = Report['lines'][number];
 type Summary = ReturnType<typeof summarize>;
 
 const GLANCE_DELAY_MS = 500;
+// Safari can still be reading the blob when a download click returns, so the URL outlives the click.
+const REVOKE_DELAY_MS = 30_000;
 const BLANK_SHEET_ROWS = 12;
 const AMOUNT_HINT = 'Enter an amount like 42.50, with at most two decimals.';
 const DETAIL_FIELDS = ['name', 'employer', 'approver', 'currency', 'periodFrom', 'periodTo', 'purpose', 'advance'] as const;
@@ -124,6 +128,9 @@ function enhance(page: HTMLElement, form: HTMLFormElement) {
 
   function renderLines() {
     linesList.replaceChildren(...report.lines.map(buildLine));
+    report.lines.forEach((line, index) => {
+      if (parseAmount(line.amount).status === 'invalid') checkAmount(lineInput(index, 'amount') as HTMLInputElement, `line-${index + 1}-amount-error`);
+    });
   }
 
   function focusAfterRender(target: { line?: number; add?: boolean }, field = 'date') {
@@ -136,8 +143,7 @@ function enhance(page: HTMLElement, form: HTMLFormElement) {
   }
 
   function sheetLineRow(line: Summary['lines'][number]) {
-    const shown = line.amountStatus === 'ok' ? formatCents(line.cents) : line.amount;
-    return element('tr', {}, [sheetCell(line.date), sheetCell(line.merchant), sheetCell(line.category), sheetCell(line.purpose), sheetCell(shown, true)]);
+    return element('tr', {}, [sheetCell(line.date), sheetCell(line.merchant), sheetCell(line.category), sheetCell(line.purpose), sheetCell(lineAmountText(line), true)]);
   }
 
   function blankSheetRow() {
@@ -164,7 +170,7 @@ function enhance(page: HTMLElement, form: HTMLFormElement) {
 
     const balance = balanceFor(summary.balanceCents);
     sheet('total').textContent = hasFigures ? formatCents(summary.totalCents) : '';
-    sheet('advance').textContent = hasFigures ? formatCents(summary.advanceCents) : '';
+    sheet('advance').textContent = hasFigures ? advanceCellText(summary) : '';
     sheet('balance-label').textContent = hasFigures ? balance.label : 'Due to you, or owed back';
     sheet('balance').textContent = hasFigures ? formatCents(balance.cents) : '';
   }
@@ -239,7 +245,7 @@ function enhance(page: HTMLElement, form: HTMLFormElement) {
     } else {
       lineInput(next.line, field)?.focus();
     }
-    if (report.lines.length >= MAX_LINES) say(`A report holds at most ${MAX_LINES} lines. Start a second report for the rest.`);
+    if (next.atLimit) say(`A report holds at most ${MAX_LINES} lines. Start a second report for the rest.`);
   }
 
   linesList.addEventListener('input', (event) => {
@@ -294,9 +300,57 @@ function enhance(page: HTMLElement, form: HTMLFormElement) {
 
   form.addEventListener('submit', (event) => event.preventDefault());
 
-  must<HTMLButtonElement>('#print-report', form).addEventListener('click', () => window.print());
+  const exportBox = must<HTMLElement>('#confirm-export', form);
+  const exportText = must<HTMLElement>('#confirm-export-text', form);
+  const exportYes = must<HTMLButtonElement>('#confirm-export-yes', form);
+  const exportNo = must<HTMLButtonElement>('#confirm-export-no', form);
+  let pendingExport: { run: () => void; trigger: HTMLButtonElement } | null = null;
 
-  must<HTMLButtonElement>('#download-csv', form).addEventListener('click', () => {
+  function closeExportConfirm(returnFocusTo: HTMLElement | null) {
+    exportBox.hidden = true;
+    pendingExport = null;
+    returnFocusTo?.focus();
+  }
+
+  function firstIssueInput(): HTMLElement | null {
+    const [first] = summarize(report).issues;
+    if (!first) return null;
+    return first.field === 'advance' ? detailInput('advance') : lineInput(first.line! - 1, 'amount');
+  }
+
+  // Output that leaves an amount out of its total says so in the output itself; this asks before it is made.
+  function exportWithCheck(trigger: HTMLButtonElement, verb: string, run: () => void) {
+    const { issues } = summarize(report);
+    if (issues.length === 0) {
+      run();
+      return;
+    }
+    const count = issues.length === 1 ? '1 amount needs' : `${issues.length} amounts need`;
+    exportText.textContent = `${count} checking (see the list above). Anything marked “not counted” is left out of the total, and the ${verb === 'Print' ? 'printed report' : 'CSV'} says so.`;
+    exportYes.textContent = `${verb} anyway`;
+    pendingExport = { run, trigger };
+    confirmBox.hidden = true;
+    exportBox.hidden = false;
+    exportNo.focus();
+  }
+
+  exportYes.addEventListener('click', () => {
+    const pending = pendingExport;
+    closeExportConfirm(pending?.trigger ?? null);
+    pending?.run();
+  });
+  exportNo.addEventListener('click', () => closeExportConfirm(firstIssueInput()));
+  exportBox.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeExportConfirm(pendingExport?.trigger ?? null);
+  });
+
+  const printButton = must<HTMLButtonElement>('#print-report', form);
+  printButton.addEventListener('click', () => exportWithCheck(printButton, 'Print', () => window.print()));
+
+  const csvButton = must<HTMLButtonElement>('#download-csv', form);
+  csvButton.addEventListener('click', () => exportWithCheck(csvButton, 'Download', downloadCsv));
+
+  function downloadCsv() {
     const name = csvFileName(report);
     const file = new Blob(['\uFEFF', toCsv(report)], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(file);
@@ -304,9 +358,9 @@ function enhance(page: HTMLElement, form: HTMLFormElement) {
     document.body.append(link);
     link.click();
     link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 0);
+    setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
     say(`Saved ${name} to your downloads.`);
-  });
+  }
 
   const startOver = must<HTMLButtonElement>('#start-over', form);
   const keepReport = must<HTMLButtonElement>('#confirm-clear-no', form);
@@ -317,6 +371,8 @@ function enhance(page: HTMLElement, form: HTMLFormElement) {
   }
 
   startOver.addEventListener('click', () => {
+    exportBox.hidden = true;
+    pendingExport = null;
     confirmBox.hidden = false;
     keepReport.focus();
   });

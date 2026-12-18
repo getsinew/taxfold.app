@@ -7,7 +7,8 @@ export const LINE_FIELDS = ['date', 'merchant', 'category', 'purpose', 'amount']
 export const MAX_LINES = 100;
 export const STARTING_LINES = 3;
 
-const MAX_WHOLE_DIGITS = 12;
+// 100 lines of the largest amount stay far below Number.MAX_SAFE_INTEGER cents.
+const MAX_WHOLE_DIGITS = 10;
 
 export const blankLine = () => ({ date: '', merchant: '', category: '', purpose: '', amount: '' });
 
@@ -45,7 +46,7 @@ function splitOneMark(body, mark, count) {
   const [whole, fraction] = body.split(mark);
   if (/^\d{1,2}$/.test(fraction)) return /^\d*$/.test(whole) ? [whole, fraction] : null;
   // "1,234" is a thousand in most places; "1.234" could be either, so it is refused instead of guessed.
-  if (/^\d{3}$/.test(fraction) && /^\d{1,3}$/.test(whole)) return mark === ',' ? [whole + fraction, ''] : null;
+  if (/^\d{3}$/.test(fraction) && /^[1-9]\d{0,2}$/.test(whole)) return mark === ',' ? [whole + fraction, ''] : null;
   return null;
 }
 
@@ -58,7 +59,7 @@ function splitWholeAndFraction(body) {
 }
 
 export function parseAmount(text) {
-  const raw = String(text ?? '').replace(/[\s\u00a0]/g, '');
+  const raw = String(text ?? '').replace(/[\s\u00a0]/g, '').replace(/(\d)\.$/, (_, digit) => digit);
   if (raw === '') return EMPTY;
   const signed = raw.match(/^([+-])?([\d.,]+)$/);
   if (!signed) return INVALID;
@@ -96,6 +97,12 @@ function subtotalsOf(lines) {
   return [...byCategory.values()].sort((a, b) => orderOf(a.category) - orderOf(b.category));
 }
 
+// An advance is money already paid to you, so a negative one would only inflate what you are owed.
+function parseAdvance(text) {
+  const advance = parseAmount(text);
+  return advance.status === 'ok' && advance.cents < 0 ? INVALID : advance;
+}
+
 // `issues` numbers a line by its place in the editor (1-based, blank lines counted), so "Line 3" is the third
 // box on screen.
 export function summarize(report) {
@@ -108,7 +115,7 @@ export function summarize(report) {
     if (amount.status === 'empty') issues.push({ kind: 'missing', field: 'amount', line: index + 1 });
     lines.push({ ...line, cents: amount.cents, amountStatus: amount.status, number: index + 1 });
   });
-  const advance = parseAmount(report.advance);
+  const advance = parseAdvance(report.advance);
   if (advance.status === 'invalid') issues.push({ kind: 'invalid', field: 'advance' });
   const totalCents = lines.reduce((sum, line) => sum + line.cents, 0);
   return {
@@ -116,6 +123,8 @@ export function summarize(report) {
     subtotals: subtotalsOf(lines),
     totalCents,
     advanceCents: advance.cents,
+    advanceStatus: advance.status,
+    advanceRaw: String(report.advance ?? '').trim(),
     balanceCents: totalCents - advance.cents,
     issues,
   };
@@ -153,16 +162,35 @@ const detailRows = (report) => [
   ['Name', textCell(report.name)],
   ['Employer or client', textCell(report.employer)],
   ['Approver', textCell(report.approver)],
-  ['Report period', periodText(report)],
+  ['Report period', textCell(periodText(report))],
   ['Purpose or trip', textCell(report.purpose)],
   ['Currency', textCell(report.currency)],
 ];
 
-const amountCell = (line) => (line.amountStatus === 'ok' ? formatCents(line.cents, { grouping: false }) : textCell(line.amount));
+const NOT_COUNTED = ' (not counted)';
 
-const lineRow = (line) => [line.date, textCell(line.merchant), line.category, textCell(line.purpose), amountCell(line)];
+// An amount that was read is a number; one that was not is text marked as left out of the totals. A bare unreadable
+// value such as "1.234" would be read as a number by a spreadsheet, whose column sum would then disagree with the total.
+export function lineAmountText(line, { grouping = true } = {}) {
+  if (line.amountStatus === 'ok') return formatCents(line.cents, { grouping });
+  if (line.amountStatus === 'invalid') return `${line.amount.trim()}${NOT_COUNTED}`;
+  return '';
+}
 
-const summaryRow = (label, cents) => ['', '', '', label, formatCents(cents, { grouping: false })];
+export function advanceCellText(summary, { grouping = true } = {}) {
+  return summary.advanceStatus === 'invalid' ? `${summary.advanceRaw}${NOT_COUNTED}` : formatCents(summary.advanceCents, { grouping });
+}
+
+// A counted amount stays a plain number, a refund's minus sign included; only marked text takes the formula guard.
+const amountCell = (line) => {
+  const text = lineAmountText(line, { grouping: false });
+  return line.amountStatus === 'ok' ? text : textCell(text);
+};
+
+const lineRow = (line) => [textCell(line.date), textCell(line.merchant), textCell(line.category), textCell(line.purpose), amountCell(line)];
+
+const summaryRow = (label, amount) => ['', '', '', label, amount];
+const moneyRow = (label, cents) => summaryRow(label, formatCents(cents, { grouping: false }));
 
 export function toCsv(report) {
   const summary = summarize(report);
@@ -173,10 +201,10 @@ export function toCsv(report) {
     ['Date', 'Merchant or description', 'Category', 'Business purpose', 'Amount'],
     ...summary.lines.map(lineRow),
     [],
-    ...summary.subtotals.map((subtotal) => summaryRow(`Subtotal ${subtotal.category}`, subtotal.cents)),
-    summaryRow('Total expenses', summary.totalCents),
-    summaryRow('Less advance received', summary.advanceCents),
-    summaryRow(balance.label, balance.cents),
+    ...summary.subtotals.map((subtotal) => moneyRow(`Subtotal ${subtotal.category}`, subtotal.cents)),
+    moneyRow('Total expenses', summary.totalCents),
+    summaryRow('Less advance received', summary.advanceStatus === 'invalid' ? textCell(advanceCellText(summary)) : advanceCellText(summary, { grouping: false })),
+    moneyRow(balance.label, balance.cents),
   ];
   return `${rows.map(csvRow).join('\r\n')}\r\n`;
 }
@@ -198,7 +226,7 @@ export function removeLine(lines, index) {
 // Enter moves down the same column and, from the last line, makes a new one.
 export function enterTarget({ line, lineCount, field }) {
   const isLast = line === lineCount - 1;
-  if (!isLast) return { line: line + 1, field, add: false };
-  if (lineCount >= MAX_LINES) return { line, field, add: false };
-  return { line: line + 1, field, add: true };
+  if (!isLast) return { line: line + 1, field, add: false, atLimit: false };
+  if (lineCount >= MAX_LINES) return { line, field, add: false, atLimit: true };
+  return { line: line + 1, field, add: true, atLimit: false };
 }

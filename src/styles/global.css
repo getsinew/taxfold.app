@@ -942,7 +942,7 @@
   a[href^="http"]::after { content: " (" attr(href) ")"; }
 
   /* The expense report tool prints only its sheet, black on white whatever the colour scheme. */
-  @page { margin: 16mm; }
+  .report-sheet { page: expense-report; }
   .tool-intro, .tool-editor, .screen-only, noscript { display: none !important; }
   body:has(.tool) footer { display: none; }
   body:has(.tool) main { padding: 0; }
@@ -952,3 +952,5 @@
   .sheet-scroll .sheet-table { min-width: 0; }
   .sheet-table tr { break-inside: avoid; }
 }
+
+@page expense-report { margin: 16mm; }

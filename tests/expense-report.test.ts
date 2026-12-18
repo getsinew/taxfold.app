@@ -5,6 +5,7 @@ import {
   CATEGORIES,
   MAX_LINES,
   addLine,
+  advanceCellText,
   balanceFor,
   blankLine,
   blankReport,
@@ -12,6 +13,7 @@ import {
   enterTarget,
   formatCents,
   isBlankLine,
+  lineAmountText,
   parseAmount,
   periodIssue,
   removeLine,
@@ -60,6 +62,11 @@ describe('parseAmount', () => {
     ['+5', 500],
     ['  7.00  ', 700],
     ['-0', 0],
+    ['5.', 500],
+    ['1,234.', 123400],
+    ['0,5', 50],
+    ['0.5', 50],
+    ['9999999999.99', 999999999999],
   ])('reads %j as %i cents', (text, cents) => {
     expect(parseAmount(text)).toEqual({ status: 'ok', cents });
   });
@@ -70,12 +77,20 @@ describe('parseAmount', () => {
     expect(parseAmount(undefined)).toEqual({ status: 'empty', cents: 0 });
   });
 
-  it.each(['abc', '12abc', '$12', '1.234', '12.345', '1,2,3', '1.2.3', '--5', '5-', '1,23,456', '.', ',', '12.', '1e3', '9999999999999'])(
+  it.each(['abc', '12abc', '$12', '1.234', '12.345', '1,2,3', '1.2.3', '--5', '5-', '1,23,456', '.', ',', '1e3', '10000000000', '9999999999999', '0,123', '01,234', '..', '5.,'])(
     'refuses %j instead of guessing',
     (text) => {
       expect(parseAmount(text).status).toBe('invalid');
     },
   );
+
+  it('keeps a hundred maximum-size lines inside the range where integers are exact', () => {
+    const lines = Array.from({ length: MAX_LINES }, () => line({ category: 'Meals', amount: '9999999999.99' }));
+    const result = summarize(report({ lines, advance: '9999999999.99' }));
+    expect(result.totalCents).toBe(MAX_LINES * 999999999999);
+    expect(Number.isSafeInteger(result.totalCents)).toBe(true);
+    expect(Number.isSafeInteger(result.balanceCents)).toBe(true);
+  });
 
   it('keeps cents exact where floating point would not (0.1 + 0.2)', () => {
     const sum = parseAmount('0.1').cents + parseAmount('0.2').cents;
@@ -142,6 +157,14 @@ describe('summarize', () => {
       { kind: 'missing', field: 'amount', line: 3 },
       { kind: 'invalid', field: 'advance' },
     ]);
+  });
+
+  it('refuses a negative advance instead of letting it raise the amount due', () => {
+    const result = summarize(report({ advance: '-100', lines: [line({ category: 'Meals', amount: '40' })] }));
+    expect(result.advanceCents).toBe(0);
+    expect(result.balanceCents).toBe(4000);
+    expect(result.advanceStatus).toBe('invalid');
+    expect(result.issues).toEqual([{ kind: 'invalid', field: 'advance' }]);
   });
 
   it('numbers issues by position in the editor, blank lines counted', () => {
@@ -235,8 +258,34 @@ describe('toCsv', () => {
     expect(csv).toContain(',,,You owe back,60.00');
   });
 
-  it('keeps the unreadable text of a bad amount so the user can see what to fix', () => {
-    expect(toCsv(report({ lines: [line({ merchant: 'A', amount: 'ten' })] }))).toContain('A,,,ten');
+  it('marks an amount it did not count as text, so a spreadsheet cannot read it as a number', () => {
+    expect(toCsv(report({ lines: [line({ merchant: 'A', amount: 'ten' })] }))).toContain('A,,,ten (not counted)');
+  });
+
+  it.each(['1.234', '12.345'])('never writes the unreadable amount %j as a bare number next to a total that leaves it out', (bad) => {
+    const csv = toCsv(report({ lines: [line({ category: 'Meals', merchant: 'A', amount: bad }), line({ category: 'Meals', merchant: 'B', amount: '20' })] }));
+    const amounts = rows(csv)
+      .filter((row) => /^[^,]*,[AB],/.test(row))
+      .map((row) => row.split(',').pop()!);
+    expect(amounts).toEqual([`${bad} (not counted)`, '20.00']);
+    expect(csv).toContain(',,,Subtotal Meals,20.00');
+    expect(csv).toContain(',,,Total expenses,20.00');
+  });
+
+  it('marks an advance it did not count, in the same way', () => {
+    expect(toCsv(report({ advance: 'lots' }))).toContain(',,,Less advance received,lots (not counted)');
+    expect(toCsv(report({ advance: '-100' }))).toContain(",,,Less advance received,'-100 (not counted)");
+  });
+
+  it('applies the formula guard to every text cell, dates, periods and categories included', () => {
+    const csv = toCsv(report({ periodFrom: '=1+1', periodTo: '@x', lines: [line({ date: '+5', category: '-1', amount: '1' })] }));
+    expect(csv).toContain("Report period,'=1+1 to @x");
+    expect(csv).toContain("'+5,,'-1,,1.00");
+    expect(toCsv(report({ periodFrom: '@x' }))).toContain("Report period,'@x");
+  });
+
+  it('keeps the text of a line that has no amount empty, not marked: nothing was written there to mislead', () => {
+    expect(toCsv(report({ lines: [line({ merchant: 'A', category: 'Meals' })] }))).toContain(',A,Meals,,\r\n');
   });
 
   it('gives an empty report a header and zero totals, not an error', () => {
@@ -244,6 +293,32 @@ describe('toCsv', () => {
     expect(csv).toContain('Date,Merchant or description,Category,Business purpose,Amount');
     expect(csv).toContain(',,,Total expenses,0.00');
     expect(csv).toContain(',,,Nothing due,0.00');
+  });
+});
+
+describe('lineAmountText and advanceCellText', () => {
+  const summaryOf = (over: Record<string, unknown>) => summarize(report(over));
+
+  it('shows a counted amount as a number, grouped on screen and plain in the CSV', () => {
+    const [first] = summaryOf({ lines: [line({ amount: '1234.5' })] }).lines;
+    expect(lineAmountText(first)).toBe('1,234.50');
+    expect(lineAmountText(first, { grouping: false })).toBe('1234.50');
+  });
+
+  it('says "(not counted)" next to an unreadable amount, so the printed sheet carries the warning', () => {
+    const [first] = summaryOf({ lines: [line({ merchant: 'A', amount: ' 1.234 ' })] }).lines;
+    expect(lineAmountText(first)).toBe('1.234 (not counted)');
+  });
+
+  it('leaves a missing amount empty', () => {
+    const [first] = summaryOf({ lines: [line({ merchant: 'A' })] }).lines;
+    expect(lineAmountText(first)).toBe('');
+  });
+
+  it('writes the advance as a number when counted and as marked text when not', () => {
+    expect(advanceCellText(summaryOf({ advance: '200' }))).toBe('200.00');
+    expect(advanceCellText(summaryOf({ advance: 'lots' }))).toBe('lots (not counted)');
+    expect(advanceCellText(summaryOf({ advance: '-5' }))).toBe('-5 (not counted)');
   });
 });
 
@@ -285,12 +360,13 @@ describe('lines and keyboard moves', () => {
   });
 
   it('moves Enter down the same column, and adds a line from the last one', () => {
-    expect(enterTarget({ line: 0, lineCount: 3, field: 'merchant' })).toEqual({ line: 1, field: 'merchant', add: false });
-    expect(enterTarget({ line: 2, lineCount: 3, field: 'amount' })).toEqual({ line: 3, field: 'amount', add: true });
+    expect(enterTarget({ line: 0, lineCount: 3, field: 'merchant' })).toEqual({ line: 1, field: 'merchant', add: false, atLimit: false });
+    expect(enterTarget({ line: 2, lineCount: 3, field: 'amount' })).toEqual({ line: 3, field: 'amount', add: true, atLimit: false });
   });
 
-  it('stays put at the line limit instead of adding', () => {
-    expect(enterTarget({ line: MAX_LINES - 1, lineCount: MAX_LINES, field: 'date' })).toEqual({ line: MAX_LINES - 1, field: 'date', add: false });
+  it('stays put at the line limit instead of adding, and says so only when Enter would have added', () => {
+    expect(enterTarget({ line: MAX_LINES - 1, lineCount: MAX_LINES, field: 'date' })).toEqual({ line: MAX_LINES - 1, field: 'date', add: false, atLimit: true });
+    expect(enterTarget({ line: 10, lineCount: MAX_LINES, field: 'date' })).toEqual({ line: 11, field: 'date', add: false, atLimit: false });
   });
 });
 

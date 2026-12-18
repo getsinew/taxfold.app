@@ -119,15 +119,22 @@ const COLUMNS = [
       </fieldset>
 
       <div class="tool-result">
-        <div class="tool-status" role="status">
-          <p class="tool-glance" id="glance"></p>
-          <p class="tool-message" id="action-message"></p>
+        <div class="tool-status">
+          <p class="tool-glance" id="glance" role="status"></p>
+          <p class="tool-message" id="action-message" role="status"></p>
         </div>
         <ul class="tool-issues" id="issues" hidden></ul>
         <div class="tool-actions">
           <button type="button" class="btn-primary" id="print-report">Print or save as PDF</button>
           <button type="button" class="btn-secondary" id="download-csv">Download CSV</button>
           <button type="button" class="btn-secondary" id="start-over">Start over</button>
+        </div>
+        <div class="tool-confirm callout" id="confirm-export" role="group" aria-labelledby="confirm-export-text" hidden>
+          <p id="confirm-export-text"></p>
+          <div class="tool-actions">
+            <button type="button" class="btn-secondary" id="confirm-export-yes">Print anyway</button>
+            <button type="button" class="btn-secondary" id="confirm-export-no">Go back and fix</button>
+          </div>
         </div>
         <div class="tool-confirm callout" id="confirm-clear" role="group" aria-labelledby="confirm-clear-text" hidden>
           <p id="confirm-clear-text">Clear everything you have entered? This can’t be undone.</p>

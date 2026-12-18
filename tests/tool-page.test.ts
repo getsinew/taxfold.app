@@ -95,6 +95,14 @@ describe('the tool page promotes nothing', () => {
     expect(visibleText(main())).not.toMatch(/TestFlight|App Store|iPhone app|Taxfold is/);
   });
 
+  it('cannot read the launch state: no tool source imports it, so no state can reach the page', () => {
+    const markup = readFileSync(join(ROOT, 'src/pages/tools/expense-report-template.astro'), 'utf8');
+    for (const source of [markup, ...toolSources().map(({ source }) => source)]) {
+      expect(source).not.toMatch(/launch-state|launchView|effectiveLaunch|LAUNCH_STATE/);
+    }
+    expect(markup).toMatch(/<Base\b[^>]*\sappBanner=\{false\}/);
+  });
+
   it('links to one guide and to no other page from the main content', () => {
     const links = [...main().matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(([, href]) => href);
     expect(links).toEqual([GUIDE]);
@@ -142,6 +150,19 @@ describe('the tool page is operable by keyboard and labelled', () => {
     expect(page()).not.toMatch(/tabindex="[1-9]/);
   });
 
+  it('keeps the summary and the action message in separate, flat live regions', () => {
+    const regions = [...main().matchAll(/<(\w+)\b[^>]*role="status"[^>]*>/g)].map(([tag]) => tag);
+    expect(regions).toHaveLength(2);
+    expect(regions.join('')).toMatch(/id="glance"[\s\S]*id="action-message"|id="action-message"[\s\S]*id="glance"/);
+    expect(main()).not.toMatch(/role="status"[^>]*>(?:(?!<\/p>)[\s\S])*role="status"/);
+  });
+
+  it('asks before printing or downloading while an amount is left out, and offers the way back', () => {
+    expect(main()).toMatch(/id="confirm-export" role="group" aria-labelledby="confirm-export-text" hidden/);
+    expect(main()).toContain('id="confirm-export-yes"');
+    expect(main()).toContain('Go back and fix');
+  });
+
   it('makes the sheet table a focusable, named scroll region', () => {
     expect(main()).toMatch(/<div class="sheet-scroll" role="region" tabindex="0" aria-label="Expense lines \(table\)">/);
   });
@@ -165,6 +186,12 @@ describe('the print stylesheet', () => {
     expect(print).toMatch(/body:has\(\.tool\) footer \{ display: none; \}/);
     expect(print).toMatch(/\.report-sheet, \.report-sheet \* \{ color: black; border-color: black; background: white; \}/);
     expect(print).toMatch(/\.sheet-table tr \{ break-inside: avoid; \}/);
+  });
+
+  it('sets the page margin for the tool’s sheet only, never site-wide', () => {
+    expect(css).not.toMatch(/@page\s*\{/);
+    expect(css).toMatch(/@page expense-report \{ margin: 16mm; \}/);
+    expect(print).toMatch(/\.report-sheet \{ page: expense-report; \}/);
   });
 
   it('keeps every control at 48px tall and gives inputs a ring-safe radius', () => {

@@ -10,11 +10,12 @@ interface Props {
   noindex?: boolean;
   ogType?: 'website' | 'article';
   footerDisclaimer?: boolean;
+  appBanner?: boolean;
 }
 
-const { title, description, noindex = false, ogType = 'website', footerDisclaimer = true } = Astro.props;
+const { title, description, noindex = false, ogType = 'website', footerDisclaimer = true, appBanner: showAppBanner = true } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const appBanner = launchView().itunesMeta?.(canonical);
+const appBanner = showAppBanner ? launchView().itunesMeta?.(canonical) : undefined;
 ---
 <!DOCTYPE html>
 <html lang="en">

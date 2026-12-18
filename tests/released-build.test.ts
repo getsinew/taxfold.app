@@ -69,6 +69,12 @@ describe('released state, launch day: an App Store id and no provider token yet'
     }
   });
 
+  it('keeps the expense report tool out of every launch CTA: no banner, no badge, no store link, still the credit line', () => {
+    const tool = build.page('/tools/expense-report-template/');
+    expect(tool).not.toMatch(/apple-itunes-app|apps\.apple\.com|store-badge|Download Taxfold|Get Taxfold|maker-note/);
+    expect(tool).toContain('Apple, the Apple logo, iPhone, iPad, iCloud, Live Text, Safari, TestFlight and App Store are trademarks of Apple Inc.');
+  });
+
   it('links each guide’s maker note to the plain store page, with no pt or ct', () => {
     for (const { slug } of GUIDES) {
       const page = build.page(`/guides/${slug}/`);

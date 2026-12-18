@@ -1,0 +1,204 @@
+// Pure logic behind /tools/expense-report-template/. Money is integer cents: a typed amount is read once by
+// parseAmount and never goes through a float.
+
+export const CATEGORIES = ['Airfare', 'Lodging', 'Meals', 'Ground transport', 'Parking', 'Supplies', 'Other'];
+export const UNCATEGORIZED = 'Uncategorized';
+export const LINE_FIELDS = ['date', 'merchant', 'category', 'purpose', 'amount'];
+export const MAX_LINES = 100;
+export const STARTING_LINES = 3;
+
+const MAX_WHOLE_DIGITS = 12;
+
+export const blankLine = () => ({ date: '', merchant: '', category: '', purpose: '', amount: '' });
+
+export const blankReport = () => ({
+  name: '',
+  employer: '',
+  approver: '',
+  periodFrom: '',
+  periodTo: '',
+  purpose: '',
+  currency: '',
+  advance: '',
+  lines: Array.from({ length: STARTING_LINES }, blankLine),
+});
+
+const isBlank = (text) => String(text ?? '').trim() === '';
+
+export const isBlankLine = (line) => Object.values(line).every(isBlank);
+
+const EMPTY = { status: 'empty', cents: 0 };
+const INVALID = { status: 'invalid', cents: 0 };
+
+const WITH_DECIMAL = (thousands, decimal) => new RegExp(`^(\\d{1,3}(?:\\${thousands}\\d{3})*|\\d*)(?:\\${decimal}(\\d{1,2}))?$`);
+const GROUPED_ONLY = (thousands) => new RegExp(`^\\d{1,3}(?:\\${thousands}\\d{3})+$`);
+
+function splitBothMarks(body) {
+  const decimal = body.lastIndexOf('.') > body.lastIndexOf(',') ? '.' : ',';
+  const thousands = decimal === '.' ? ',' : '.';
+  const match = body.match(WITH_DECIMAL(thousands, decimal));
+  return match && match[1] !== '' ? [match[1].replaceAll(thousands, ''), match[2] ?? ''] : null;
+}
+
+function splitOneMark(body, mark, count) {
+  if (count > 1) return GROUPED_ONLY(mark).test(body) ? [body.replaceAll(mark, ''), ''] : null;
+  const [whole, fraction] = body.split(mark);
+  if (/^\d{1,2}$/.test(fraction)) return /^\d*$/.test(whole) ? [whole, fraction] : null;
+  // "1,234" is a thousand in most places; "1.234" could be either, so it is refused instead of guessed.
+  if (/^\d{3}$/.test(fraction) && /^\d{1,3}$/.test(whole)) return mark === ',' ? [whole + fraction, ''] : null;
+  return null;
+}
+
+function splitWholeAndFraction(body) {
+  const dots = (body.match(/\./g) ?? []).length;
+  const commas = (body.match(/,/g) ?? []).length;
+  if (dots === 0 && commas === 0) return /^\d+$/.test(body) ? [body, ''] : null;
+  if (dots > 0 && commas > 0) return splitBothMarks(body);
+  return splitOneMark(body, dots > 0 ? '.' : ',', Math.max(dots, commas));
+}
+
+export function parseAmount(text) {
+  const raw = String(text ?? '').replace(/[\s\u00a0]/g, '');
+  if (raw === '') return EMPTY;
+  const signed = raw.match(/^([+-])?([\d.,]+)$/);
+  if (!signed) return INVALID;
+  const parts = splitWholeAndFraction(signed[2]);
+  if (!parts) return INVALID;
+  const [whole, fraction] = parts;
+  if (whole.length > MAX_WHOLE_DIGITS || (whole === '' && fraction === '')) return INVALID;
+  const cents = Number(whole || '0') * 100 + Number(fraction.padEnd(2, '0') || '0');
+  return { status: 'ok', cents: signed[1] === '-' ? -cents || 0 : cents };
+}
+
+export function formatCents(cents, { grouping = true } = {}) {
+  const sign = cents < 0 ? '-' : '';
+  const absolute = Math.abs(cents);
+  const whole = String(Math.trunc(absolute / 100));
+  const fraction = String(absolute % 100).padStart(2, '0');
+  const shown = grouping ? whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : whole;
+  return `${sign}${shown}.${fraction}`;
+}
+
+const orderOf = (category) => {
+  const index = CATEGORIES.indexOf(category);
+  return index === -1 ? CATEGORIES.length : index;
+};
+
+const categoryOf = (line) => (CATEGORIES.includes(line.category) ? line.category : UNCATEGORIZED);
+
+function subtotalsOf(lines) {
+  const byCategory = new Map();
+  for (const line of lines) {
+    const category = categoryOf(line);
+    const running = byCategory.get(category) ?? { category, cents: 0, count: 0 };
+    byCategory.set(category, { category, cents: running.cents + line.cents, count: running.count + 1 });
+  }
+  return [...byCategory.values()].sort((a, b) => orderOf(a.category) - orderOf(b.category));
+}
+
+// `issues` numbers a line by its place in the editor (1-based, blank lines counted), so "Line 3" is the third
+// box on screen.
+export function summarize(report) {
+  const issues = [];
+  const lines = [];
+  report.lines.forEach((line, index) => {
+    if (isBlankLine(line)) return;
+    const amount = parseAmount(line.amount);
+    if (amount.status === 'invalid') issues.push({ kind: 'invalid', field: 'amount', line: index + 1 });
+    if (amount.status === 'empty') issues.push({ kind: 'missing', field: 'amount', line: index + 1 });
+    lines.push({ ...line, cents: amount.cents, amountStatus: amount.status, number: index + 1 });
+  });
+  const advance = parseAmount(report.advance);
+  if (advance.status === 'invalid') issues.push({ kind: 'invalid', field: 'advance' });
+  const totalCents = lines.reduce((sum, line) => sum + line.cents, 0);
+  return {
+    lines,
+    subtotals: subtotalsOf(lines),
+    totalCents,
+    advanceCents: advance.cents,
+    balanceCents: totalCents - advance.cents,
+    issues,
+  };
+}
+
+export function balanceFor(balanceCents) {
+  if (balanceCents > 0) return { label: 'Due to you', cents: balanceCents };
+  if (balanceCents < 0) return { label: 'You owe back', cents: -balanceCents };
+  return { label: 'Nothing due', cents: 0 };
+}
+
+export function periodIssue(from, to) {
+  return from && to && to < from ? 'The end date is before the start date.' : '';
+}
+
+const FORMULA_START = /^[=+\-@\t\r]/;
+
+// A spreadsheet runs a cell that starts with = + - or @, so the user's text gets a leading apostrophe.
+// Amounts come from formatCents and never pass through here.
+const textCell = (text) => {
+  const value = String(text ?? '');
+  return FORMULA_START.test(value) ? `'${value}` : value;
+};
+
+const quoted = (value) => (/[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
+
+const csvRow = (cells) => cells.map(quoted).join(',');
+
+export const periodText = ({ periodFrom, periodTo }) => {
+  if (periodFrom && periodTo) return `${periodFrom} to ${periodTo}`;
+  return periodFrom || periodTo || '';
+};
+
+const detailRows = (report) => [
+  ['Name', textCell(report.name)],
+  ['Employer or client', textCell(report.employer)],
+  ['Approver', textCell(report.approver)],
+  ['Report period', periodText(report)],
+  ['Purpose or trip', textCell(report.purpose)],
+  ['Currency', textCell(report.currency)],
+];
+
+const amountCell = (line) => (line.amountStatus === 'ok' ? formatCents(line.cents, { grouping: false }) : textCell(line.amount));
+
+const lineRow = (line) => [line.date, textCell(line.merchant), line.category, textCell(line.purpose), amountCell(line)];
+
+const summaryRow = (label, cents) => ['', '', '', label, formatCents(cents, { grouping: false })];
+
+export function toCsv(report) {
+  const summary = summarize(report);
+  const balance = balanceFor(summary.balanceCents);
+  const rows = [
+    ...detailRows(report),
+    [],
+    ['Date', 'Merchant or description', 'Category', 'Business purpose', 'Amount'],
+    ...summary.lines.map(lineRow),
+    [],
+    ...summary.subtotals.map((subtotal) => summaryRow(`Subtotal ${subtotal.category}`, subtotal.cents)),
+    summaryRow('Total expenses', summary.totalCents),
+    summaryRow('Less advance received', summary.advanceCents),
+    summaryRow(balance.label, balance.cents),
+  ];
+  return `${rows.map(csvRow).join('\r\n')}\r\n`;
+}
+
+export function csvFileName(report) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(report.periodFrom) ? `expense-report-${report.periodFrom}.csv` : 'expense-report.csv';
+}
+
+export const addLine = (lines) => (lines.length >= MAX_LINES ? lines : [...lines, blankLine()]);
+
+// Focus goes to the line that took the removed one's place, else the one before it, else the Add button.
+export function removeLine(lines, index) {
+  if (index < 0 || index >= lines.length) return { lines, focus: { add: true } };
+  const remaining = lines.filter((_, position) => position !== index);
+  if (remaining.length === 0) return { lines: remaining, focus: { add: true } };
+  return { lines: remaining, focus: { line: Math.min(index, remaining.length - 1) } };
+}
+
+// Enter moves down the same column and, from the last line, makes a new one.
+export function enterTarget({ line, lineCount, field }) {
+  const isLast = line === lineCount - 1;
+  if (!isLast) return { line: line + 1, field, add: false };
+  if (lineCount >= MAX_LINES) return { line, field, add: false };
+  return { line: line + 1, field, add: true };
+}

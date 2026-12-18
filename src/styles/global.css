@@ -671,6 +671,253 @@
   .summary-list dd { @apply text-ink; }
 
   .sr-copy-status { @apply sr-only; }
+
+  /* ---------- tools: expense report template ---------- */
+
+  .tool-intro { margin-bottom: calc(var(--spacing) * 10); }
+
+  .tool-note {
+    @apply text-ink-soft mb-4 text-sm;
+    max-width: var(--container-text);
+  }
+
+  .tool-card {
+    @apply bg-surface border-rule mb-6 min-w-0 rounded-md border p-5 md:p-6;
+  }
+
+  .tool-card > legend {
+    @apply font-display text-ink p-0 text-lg font-bold;
+    float: left;
+    width: 100%;
+    margin-bottom: calc(var(--spacing) * 4);
+  }
+
+  .tool-card > legend + * { clear: both; }
+
+  .tool-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 4);
+  }
+
+  @media (min-width: 48rem) {
+    .tool-details { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--spacing) * 6); }
+    .field-wide { grid-column: 1 / -1; }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 1);
+    min-width: 0;
+  }
+
+  .field-label { @apply text-ink text-sm font-semibold; }
+
+  .field-input {
+    @apply bg-paper text-ink border-rule-strong rounded-md border px-3 text-base;
+    width: 100%;
+    min-width: 0;
+    min-height: calc(var(--spacing) * 12);
+  }
+
+  .field-input:focus-visible { border-radius: var(--radius-md); }
+
+  .field-input[aria-invalid="true"] {
+    border-color: var(--tf-danger);
+    box-shadow: inset 0 0 0 1px var(--tf-danger);
+  }
+
+  .field-hint { @apply text-ink-soft text-sm; }
+
+  .field-error { @apply text-danger text-sm font-medium; }
+
+  .field-error::before, .tool-issues li::before {
+    content: "\26A0\FE0E ";
+    content: "\26A0\FE0E " / "";
+  }
+
+  .lines {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 4);
+    margin: calc(var(--spacing) * 3) 0 calc(var(--spacing) * 4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .line { @apply border-rule rounded-md border p-4; }
+
+  .line-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: calc(var(--spacing) * 3);
+  }
+
+  .line-title { @apply text-ink font-semibold; }
+
+  .line-fields {
+    display: grid;
+    gap: calc(var(--spacing) * 3);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "date amount" "merchant merchant" "category category" "purpose purpose" "error error";
+  }
+
+  .line-date { grid-area: date; }
+  .line-merchant { grid-area: merchant; }
+  .line-category { grid-area: category; }
+  .line-purpose { grid-area: purpose; }
+  .line-amount { grid-area: amount; }
+  .line-error { grid-area: error; }
+  .line-error[hidden] { display: none; }
+
+  @media (min-width: 48rem) {
+    .line-fields {
+      grid-template-columns: 12rem minmax(0, 1fr) 9rem;
+      grid-template-areas: "date merchant amount" "category purpose purpose" "error error error";
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .line-fields {
+      grid-template-columns: 10rem minmax(0, 1fr) 10.5rem minmax(0, 1fr) 7.5rem;
+      grid-template-areas: "date merchant category purpose amount" "error error error error error";
+    }
+  }
+
+  .btn-secondary {
+    @apply bg-surface text-ink border-rule-strong rounded-md border px-5 text-base font-semibold;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(var(--spacing) * 12);
+    cursor: pointer;
+    transition: background-color 120ms ease-out;
+  }
+
+  .btn-secondary:hover, .btn-secondary:active { @apply bg-paper; }
+  .btn-secondary:active { transform: translateY(1px); }
+  .btn-secondary:focus-visible { border-radius: var(--radius-md); }
+
+  button.btn-primary { cursor: pointer; }
+
+  .tool-result { margin-bottom: calc(var(--spacing) * 6); }
+
+  .tool-glance { @apply text-ink font-semibold; }
+
+  .tool-message { @apply text-ink-soft text-sm; }
+
+  .tool-status { margin-bottom: calc(var(--spacing) * 4); }
+
+  .tool-issues {
+    @apply bg-warning-soft text-ink mb-4 rounded-md p-4 text-sm;
+    border-left: 4px solid var(--tf-warning);
+    max-width: var(--container-text);
+    list-style: none;
+  }
+
+  .tool-issues li::before { @apply text-warning; }
+
+  .tool-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) * 3);
+  }
+
+  @media (max-width: 37.4375rem) {
+    .tool-actions > button { width: 100%; }
+  }
+
+  .tool-confirm { margin-top: calc(var(--spacing) * 4); }
+  .tool-confirm > p { @apply text-ink mb-3 font-semibold; }
+
+  .report-sheet { @apply bg-surface border-rule rounded-md border p-5 md:p-8; }
+
+  .report-sheet h2 { @apply mb-3; }
+
+  .sheet-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: calc(var(--spacing) * 6);
+    margin-bottom: calc(var(--spacing) * 6);
+  }
+
+  @media (min-width: 48rem) {
+    .sheet-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .sheet-detail {
+    @apply border-rule-strong border-b py-2;
+    display: flex;
+    align-items: baseline;
+    gap: calc(var(--spacing) * 3);
+    min-height: calc(var(--spacing) * 10);
+  }
+
+  .sheet-detail dt { @apply text-ink-soft text-sm font-semibold; flex: none; }
+  .sheet-detail dd { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+  .sheet-scroll {
+    @apply border-rule-strong mb-6 rounded-md border;
+    overflow-x: auto;
+  }
+
+  .sheet-scroll:focus-visible { border-radius: var(--radius-md); }
+  .sheet-scroll .sheet-table { min-width: 38rem; }
+
+  .sheet-table {
+    @apply text-sm;
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sheet-table th, .sheet-table td { @apply border-rule-strong border-b px-3 py-2 text-left align-top; }
+  .sheet-table thead th { @apply bg-paper font-semibold; }
+  .sheet-table tbody tr:last-child > * { border-bottom: 0; }
+  .sheet-table tr.blank > * { height: calc(var(--spacing) * 10); }
+  .sheet-table .num { text-align: right; }
+  .sheet-table thead th:first-child { width: 8rem; }
+  .sheet-table thead th.num { width: 7rem; }
+  .sheet-table td { overflow-wrap: anywhere; }
+
+  .sheet-totals {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 6);
+    align-items: end;
+  }
+
+  @media (min-width: 48rem) {
+    .sheet-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--spacing) * 8); }
+  }
+
+  .sheet-totals h3 { @apply mb-2; }
+
+  .sheet-summary {
+    @apply border-rule-strong rounded-md border;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+  }
+
+  .sheet-summary th { @apply font-semibold; }
+  .sheet-summary .sheet-balance > * { @apply bg-paper font-bold; }
+
+  .sheet-sign {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: calc(var(--spacing) * 3);
+    margin-top: calc(var(--spacing) * 10);
+  }
+
+  .sheet-sign-line {
+    @apply border-rule-strong border-b;
+    flex: 1 1 8rem;
+    min-height: calc(var(--spacing) * 6);
+  }
 }
 
 /* ---------- dark: raised blocks are lighter than the page ---------- */
@@ -693,4 +940,17 @@
   header, .toc-details, .toc-rail, .copy-btn, .code-tools, .skip-link { display: none !important; }
   a { color: inherit; }
   a[href^="http"]::after { content: " (" attr(href) ")"; }
+
+  /* The expense report tool prints only its sheet, black on white whatever the colour scheme. */
+  .report-sheet { page: expense-report; }
+  .tool-intro, .tool-editor, .screen-only, noscript { display: none !important; }
+  body:has(.tool) footer { display: none; }
+  body:has(.tool) main { padding: 0; }
+  .report-sheet, .report-sheet * { color: black; border-color: black; background: white; }
+  .report-sheet { border: 0; padding: 0; }
+  .sheet-scroll { overflow: visible; }
+  .sheet-scroll .sheet-table { min-width: 0; }
+  .sheet-table tr { break-inside: avoid; }
 }
+
+@page expense-report { margin: 16mm; }

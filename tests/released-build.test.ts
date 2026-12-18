@@ -69,6 +69,12 @@ describe('released state, launch day: an App Store id and no provider token yet'
     }
   });
 
+  it('keeps the expense report tool out of every launch CTA: no banner, no badge, no store link, still the credit line', () => {
+    const tool = build.page('/tools/expense-report-template/');
+    expect(tool).not.toMatch(/apple-itunes-app|apps\.apple\.com|store-badge|Download Taxfold|Get Taxfold|maker-note/);
+    expect(tool).toContain('Apple, the Apple logo, iPhone, iPad, iCloud, Live Text, Safari, TestFlight and App Store are trademarks of Apple Inc.');
+  });
+
   it('links each guide’s maker note to the plain store page, with no pt or ct', () => {
     for (const { slug } of GUIDES) {
       const page = build.page(`/guides/${slug}/`);
@@ -76,6 +82,20 @@ describe('released state, launch day: an App Store id and no provider token yet'
       expect(page, slug).toContain('Get Taxfold on the App Store');
       expect(page, slug).not.toMatch(/[?&](pt|ct)=/);
     }
+  });
+});
+
+describe('beta state', () => {
+  let build: ReturnType<typeof buildReleased>;
+  beforeAll(() => {
+    build = buildReleased({ TAXFOLD_LAUNCH_STATE: 'beta', TAXFOLD_TESTFLIGHT_URL: 'https://testflight.apple.com/join/abc' });
+  }, BUILD_TIMEOUT);
+
+  it('builds, and keeps the expense report tool out of the beta CTA, pill and banner', () => {
+    expect(build.run.status, build.run.stderr).toBe(0);
+    const tool = build.page('/tools/expense-report-template/');
+    expect(tool).not.toMatch(/Join the TestFlight beta|testflight\.apple\.com|class="pill"|Public beta|apple-itunes-app|maker-note/);
+    expect(build.page('/')).toContain('Join the TestFlight beta');
   });
 });
 

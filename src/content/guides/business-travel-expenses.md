@@ -1,10 +1,10 @@
 ---
-title: "Business travel expenses: what to record and which receipts to keep"
-description: "When a trip counts as business travel for US federal taxes, which costs you can claim, what to record each day on the road, and which receipts you must keep."
+title: "Business travel expenses: what to record, keep and report"
+description: "When a work trip counts as business travel for US federal taxes, a list of costs you can claim, what to record and keep, and how to total and report a trip."
 cluster: "core:travel-expenses"
 ---
 
-Tracking business travel means two things: knowing which trip costs count, and keeping a record of each one that the IRS will accept. Both come from one source, [Publication 463, Travel, Gift, and Car Expenses](https://www.irs.gov/publications/p463) (2025 edition, for 2025 returns), and everything here is US federal; state rules vary. This guide is about the money you spend on a trip. Apps that map where you've been, or log the miles you drive, do a different job; car mileage is covered under Schedule C line 9 in the [self-employed expense tracking guide](/guides/self-employed-expense-tracking/).
+Tracking business travel expenses means two things: knowing which costs of a work trip count, and keeping a record of each one that the IRS will accept. Both come from one source, [Publication 463, Travel, Gift, and Car Expenses](https://www.irs.gov/publications/p463) (2025 edition, for 2025 returns), and everything here is US federal; state rules vary. This guide is about the money you spend on a trip. Apps that map where you've been, or log the miles you drive, do a different job; car mileage is covered under Schedule C line 9 in the [self-employed expense tracking guide](/guides/self-employed-expense-tracking/).
 
 The deductions in this guide are for self-employed people. Most employees can't deduct unreimbursed work travel: Publication 463 says Form 2106, the form for employee business expenses, "is only used by Armed Forces reservists, qualified performing artists, fee-basis state or local government officials, and employees with impairment-related work expenses." Employees recover travel costs through their employer instead; see [how to make an expense report](/guides/how-to-make-an-expense-report/). The recordkeeping rules below apply to both.
 
@@ -24,7 +24,7 @@ Two limits catch people:
 - **Long assignments.** "Generally, a temporary assignment in a single location is one that is realistically expected to last (and does in fact last) for 1 year or less." An assignment realistically expected to last more than a year makes that place your new tax home, and travel expenses there stop being deductible.
 - **Commuting isn't travel.** Getting between your home and your regular place of work is personal, however far it is.
 
-## What you can claim on a trip
+## What you can claim on a business trip
 
 Publication 463's Table 1-1 summarizes the costs you may be able to deduct once you are traveling away from your tax home:
 
@@ -91,6 +91,42 @@ Publication 463 says you "must generally have documentary evidence such as recei
 If you use the standard meal allowance instead of actual meal costs (available to employees and self-employed people alike), you don't need meal receipts, but you "must still keep records to prove the time, place, and business purpose of your travel." Lodging has no equivalent: "There is no optional standard lodging amount similar to the standard meal allowance. Your allowable lodging expense deduction is your actual cost."
 
 How long to keep a trip's receipts depends on the return they support; [which receipts to keep for taxes](/guides/which-receipts-to-keep-for-taxes/) goes through the IRS periods. Scanning them on the trip, before thermal paper fades or receipts get lost, is covered in [scanning receipts on iPhone](/guides/receipt-scanner-iphone/).
+
+## Business travel expenses checklist
+
+What to capture on each work trip. Once per trip: the dates you left and returned, the days spent on business, the destination, the business purpose, and any advance from your employer. Then, for each expense, the date, amount and category:
+
+- **Transportation:** flights, trains, buses, taxis, airport transfers.
+- **Car:** rental (business share), operating costs or mileage, tolls, parking.
+- **Lodging:** the itemized folio, at any amount.
+- **Meals:** the full cost, plus who and why for a business meal.
+- **Other:** baggage and shipping, dry cleaning and laundry, business calls, tips.
+
+Keep the receipt for lodging always (an employer's accountable-plan per diem is the one exception), and for anything else at $75 or more, unless it is a transportation cost with no receipt readily available. Below $75 the written record is still required.
+
+## How to calculate business travel expenses
+
+Add up the log, then halve the meals if you deduct the costs yourself. The client lunch counts too: Publication 463 allows 50% of a business meal with a client "if you (or an employee) is present and the food or beverages aren't considered lavish or extravagant." For the Boston trip:
+
+| Step | Amount |
+|---|---:|
+| Flight | 241.30 |
+| Taxis (58.00 + 36.00) | 94.00 |
+| Hotel, 2 nights | 412.88 |
+| **Travel costs other than meals** | **748.18** |
+| Meals (31.40 + 72.60) | 104.00 |
+| **Trip total** | **852.18** |
+| Deductible meals (50% of 104.00) | 52.00 |
+| **Deductible if self-employed (748.18 + 52.00)** | **800.18** |
+
+The trip total averages $284.06 a day over the 3 days (April 13 to 15), for this trip only.
+
+Instead of actual meals, you can use the standard meal allowance, which Publication 463 says "is the federal M&IE rate" for your destination; employees and the self-employed can both use it. Under one of its methods the departure and return days each count as 3/4 of the daily rate, so this trip is 3/4 + 1 + 3/4 = 2.5 days' worth, still at 50% if you deduct it. Lodging stays at actual cost. See [per diem rates](/guides/per-diem-rates/).
+
+## Turning a trip into an expense report
+
+- **Employees:** the log becomes your expense report: the trip's purpose at the top, one line per expense with its receipt, any advance subtracted, and meals at what you paid (the 50% limit applies only to the part your employer doesn't reimburse, not to an accountable-plan reimbursement). Under an accountable plan, accounting "within 60 days after they were paid or incurred" counts as reasonable, and your employer "shouldn't include any reimbursements in your income in box 1 of your Form W-2." See [accountable plans](/guides/accountable-plan/) and [how to make an expense report](/guides/how-to-make-an-expense-report/).
+- **Self-employed:** there is no one to submit to. The log and receipts are the record, and the deductible total goes on Schedule C line 24a (748.18) and line 24b (52.00). Billing a client for the trip is covered in the [expense report guide](/guides/how-to-make-an-expense-report/).
 
 ## Receipts in another currency
 

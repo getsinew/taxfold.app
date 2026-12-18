@@ -50,6 +50,8 @@ The practical rule: submit the report within 60 days of the expense, and pay bac
 
 **You usually can't deduct it yourself instead.** Publication 463 says: "Form 2106 is only used by Armed Forces reservists, qualified performing artists, fee-basis state or local government officials, and employees with impairment-related work expenses." Other employees can't use that form to deduct work expenses. And: "If you are entitled to a reimbursement from your employer but you don't claim it, you can't claim a deduction for the expenses to which that unclaimed reimbursement applies." For most employees, the expense report is the only way to get the money back.
 
+The three rules, and what happens when a plan fails them, have their own guide: [accountable plans](/guides/accountable-plan/).
+
 ## Per diem instead of receipts for meals
 
 Some employers pay a per diem allowance, which Publication 463 defines as "a fixed amount of daily reimbursement your employer gives you for your lodging and M&IE when you are away from home on business." M&IE is meals and incidental expenses.
@@ -60,6 +62,8 @@ Two points from the same chapter:
 
 - **Unused days go back.** If you don't prove you actually traveled on each day you were paid a per diem for, you must return that amount within a reasonable period.
 - **An allowance above the federal rate is partly wages.** In Publication 463's example (a March 2025 trip), an employee gets $90 a day for M&IE in Phoenix, where the federal M&IE rate was $86. The trip is cut from 5 days to 3, so the employee returns $180 for the 2 days not traveled, keeps the $4-a-day difference for the 3 days traveled, and that $12 is reported as wages on Form W-2.
+
+For the rates themselves and how to look one up, see [per diem rates](/guides/per-diem-rates/).
 
 ## Freelancers: billing expenses to a client
 

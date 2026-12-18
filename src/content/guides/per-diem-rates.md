@@ -125,7 +125,7 @@ March 2 and March 5 are the first and last days, so M&IE on each is 75% of $80, 
 
 Lodging is 3 nights × $138 = $414. M&IE is ($60 × 2) + ($80 × 2) = $280. Together, $694.
 
-The expense report lists the four per diem lines above, the dates, the place and the business purpose ("Quarterly review, client office, Columbus"), plus any separate costs like airfare with receipts. [How to make an expense report](/guides/how-to-make-an-expense-report/) covers the rest of the form.
+The expense report lists the four per diem lines above, the dates, the place and the business purpose ("Quarterly review, client office, Columbus"), plus any separate costs like airfare with receipts. [How to make an expense report](/guides/how-to-make-an-expense-report/) covers the rest of the form, and the free [expense report template](/tools/expense-report-template/) builds one you can print or save as a CSV.
 
 If the traveler is self-employed instead, the M&IE side is the same $280, of which 50% is deductible: $140. Lodging is the actual hotel bill, backed by its receipt.
 

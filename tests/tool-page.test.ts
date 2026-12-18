@@ -67,6 +67,21 @@ describe('the tool page builds and is indexable', () => {
     }
   });
 
+  it('words the fact-checked claims exactly: deadlines named, small receipts left to the employer, Enter scoped to the fields it works in', () => {
+    const text = visibleText(main());
+    expect(text).toContain('Which small expenses can go without one is your employer’s policy.');
+    expect(text).toContain('The US federal time limits for submitting a report and returning an advance (the accountable-plan rules) are in');
+    expect(text).not.toMatch(/behind the deadlines/);
+    expect(text).toContain('Press Enter in a date, text or amount field to move to the same field on the next line');
+    expect(text).not.toMatch(/Press Enter in a field/);
+  });
+
+  it('stops the browser storing what is typed: every text field opts out of autofill', () => {
+    const fields = [...main().matchAll(/<input\b[^>]*>/g)].map(([tag]) => tag);
+    expect(fields.length).toBeGreaterThanOrEqual(8);
+    for (const tag of fields) expect(tag, tag).toContain('autocomplete="off"');
+  });
+
   it('hides the interactive editor until the script runs, so nobody sees a dead form', () => {
     expect(main()).toMatch(/<form class="tool-editor screen-only"[^>]*\shidden>/);
   });
@@ -77,6 +92,13 @@ describe('the tool page builds and is indexable', () => {
 
   it('keeps the sitemap and apostrophes tidy: curly quotes, no straight apostrophe in visible text', () => {
     expect(visibleText(page().split('<body')[1]).match(/[A-Za-z]'[a-z]/g) ?? []).toEqual([]);
+  });
+});
+
+describe('the guide that links the tool', () => {
+  it('says the template covers the parts except receipts, which the reader attaches', () => {
+    const guide = readFileSync(join(ROOT, GUIDES_DIR, 'how-to-make-an-expense-report.md'), 'utf8');
+    expect(guide).toContain('[expense report template](/tools/expense-report-template/) has these parts except the receipts, which you attach yourself, and adds up the totals in your browser.');
   });
 });
 

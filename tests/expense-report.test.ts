@@ -6,6 +6,10 @@ import {
   MAX_LINES,
   addLine,
   advanceCellText,
+  advanceStatus,
+  exportWarningText,
+  glanceText,
+  issueText,
   balanceFor,
   blankLine,
   blankReport,
@@ -163,8 +167,8 @@ describe('summarize', () => {
     const result = summarize(report({ advance: '-100', lines: [line({ category: 'Meals', amount: '40' })] }));
     expect(result.advanceCents).toBe(0);
     expect(result.balanceCents).toBe(4000);
-    expect(result.advanceStatus).toBe('invalid');
-    expect(result.issues).toEqual([{ kind: 'invalid', field: 'advance' }]);
+    expect(result.advanceStatus).toBe('negative');
+    expect(result.issues).toEqual([{ kind: 'negative', field: 'advance' }]);
   });
 
   it('numbers issues by position in the editor, blank lines counted', () => {
@@ -176,6 +180,85 @@ describe('summarize', () => {
     const result = summarize(blankReport());
     expect(result).toMatchObject({ totalCents: 0, advanceCents: 0, balanceCents: 0, subtotals: [], issues: [] });
     expect(result.lines).toEqual([]);
+  });
+});
+
+describe('advanceStatus', () => {
+  it('names the four cases the inline check and the summary must agree on', () => {
+    expect(advanceStatus('200')).toBe('ok');
+    expect(advanceStatus('0')).toBe('ok');
+    expect(advanceStatus('')).toBe('empty');
+    expect(advanceStatus('  ')).toBe('empty');
+    expect(advanceStatus('lots')).toBe('unreadable');
+    expect(advanceStatus('1.234')).toBe('unreadable');
+    expect(advanceStatus('-50')).toBe('negative');
+    expect(advanceStatus('-0')).toBe('ok');
+  });
+
+  it('is the status summarize reports, so the two cannot drift', () => {
+    for (const text of ['200', '', 'lots', '-50']) expect(summarize(report({ advance: text })).advanceStatus).toBe(advanceStatus(text));
+  });
+});
+
+describe('issueText', () => {
+  it('says what is wrong, and a negative advance is not called unreadable', () => {
+    expect(issueText({ kind: 'invalid', field: 'amount', line: 2 })).toBe('Line 2: the amount can’t be read, so it is left out of the total.');
+    expect(issueText({ kind: 'missing', field: 'amount', line: 3 })).toBe('Line 3 has no amount, so it counts as zero.');
+    expect(issueText({ kind: 'invalid', field: 'advance' })).toBe('Advance received can’t be read, so it is left out of the balance.');
+    const negative = issueText({ kind: 'negative', field: 'advance' });
+    expect(negative).toMatch(/negative/);
+    expect(negative).not.toMatch(/can’t be read/);
+  });
+});
+
+describe('glanceText', () => {
+  const glance = (over: Record<string, unknown>, currency = '') => glanceText(summarize(report(over)), currency);
+
+  it('gives the lines, the total and the balance', () => {
+    expect(glance({ advance: '200', lines: DENVER.lines })).toBe('6 lines. Total expenses 772.65. Due to you 572.65.');
+    expect(glance({ lines: [line({ category: 'Meals', amount: '1' })] }, 'USD')).toBe('1 line. Total expenses 1.00 USD. Due to you 1.00 USD.');
+    expect(glance({})).toBe('No expense lines yet.');
+  });
+
+  it('says how many amounts were left out, so a screen reader hears it with the total', () => {
+    expect(glance({ lines: [line({ merchant: 'A', amount: '1.234' }), line({ merchant: 'B', amount: '20' })] })).toBe(
+      '2 lines. Total expenses 20.00. Due to you 20.00. 1 amount left out.',
+    );
+    expect(glance({ lines: [line({ merchant: 'A', amount: 'x' }), line({ merchant: 'B', amount: 'y' })] })).toContain('2 amounts left out.');
+    expect(glance({ advance: '-50' })).toBe('No expense lines yet. 1 amount left out.');
+  });
+
+  it('says how many lines have no amount, separately', () => {
+    expect(glance({ lines: [line({ merchant: 'A' }), line({ merchant: 'B', amount: '5', category: 'Meals' })] })).toBe(
+      '2 lines. Total expenses 5.00. Due to you 5.00. 1 line has no amount.',
+    );
+  });
+});
+
+describe('exportWarningText', () => {
+  const warn = (over: Record<string, unknown>, verb = 'Print') => exportWarningText(summarize(report(over)).issues, verb);
+
+  it('promises the marking only for amounts that are left out', () => {
+    const text = warn({ lines: [line({ merchant: 'A', amount: 'x' })] });
+    expect(text).toContain('1 amount needs checking');
+    expect(text).toContain('“not counted”');
+    expect(text).toContain('printed report');
+    expect(text).not.toMatch(/no amount/);
+  });
+
+  it('says an empty amount stays an empty cell, and does not claim it is marked', () => {
+    const text = warn({ lines: [line({ merchant: 'A' })] }, 'Download');
+    expect(text).toContain('1 amount needs checking');
+    expect(text).toMatch(/no amount counts as zero.*empty/);
+    expect(text).not.toContain('“not counted”');
+  });
+
+  it('says both when both happen, naming the CSV for a download', () => {
+    const text = warn({ lines: [line({ merchant: 'A' }), line({ merchant: 'B', amount: 'x' })] }, 'Download');
+    expect(text).toContain('2 amounts need checking');
+    expect(text).toContain('“not counted”');
+    expect(text).toContain('CSV');
+    expect(text).toMatch(/empty/);
   });
 });
 
@@ -240,6 +323,12 @@ describe('toCsv', () => {
     const csv = toCsv(report({ lines: [line({ merchant: 'Joe "Big" Diner, Inc.', purpose: 'a\nb', amount: '1' })] }));
     expect(csv).toContain('"Joe ""Big"" Diner, Inc."');
     expect(csv).toContain('"a\nb"');
+  });
+
+  it('defuses a formula that hides behind leading whitespace', () => {
+    expect(toCsv(report({ name: ' =HYPERLINK("x")' }))).toContain("Name,\"' =HYPERLINK(\"\"x\"\")\"");
+    expect(toCsv(report({ name: '\t+1' }))).toContain("Name,'\t+1");
+    expect(toCsv(report({ name: ' plain ' }))).toContain('Name, plain ');
   });
 
   it('defuses spreadsheet formulas typed into a text field', () => {

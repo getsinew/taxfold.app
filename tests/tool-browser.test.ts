@@ -188,6 +188,45 @@ describe.skipIf(!chrome)('the expense report tool, in a browser', () => {
     expect(await tab.eval('window.__printed')).toBe(2);
   });
 
+  it('treats a negative advance as its own mistake: flagged inline, named in the list, and the way back lands on the flagged field', async () => {
+    const tab = await openTool();
+    await fill(tab, 'line-1-merchant', 'A');
+    await fill(tab, 'line-1-amount', '40');
+    await fill(tab, 'f-advance', '-50');
+    await tab.eval('document.getElementById("f-advance").dispatchEvent(new Event("change", { bubbles: true }))');
+    expect(await tab.eval('document.getElementById("f-advance").getAttribute("aria-invalid")')).toBe('true');
+    expect(await tab.eval('document.getElementById("f-advance-error").textContent')).toMatch(/can’t be negative/);
+    await tab.waitFor('!document.getElementById("issues").hidden');
+    expect(await tab.eval('document.getElementById("issues").textContent')).toMatch(/Advance received can’t be negative/);
+    expect(await tab.eval('document.getElementById("issues").textContent')).not.toMatch(/can’t be read/);
+    expect(await sheetText(tab, 'advance')).toBe('-50 (not counted)');
+    await tab.eval('document.getElementById("print-report").click()');
+    await tab.eval('document.getElementById("confirm-export-no").click()');
+    expect(await focusedId(tab)).toBe('f-advance');
+    await tab.eval('document.getElementById("f-advance").select()');
+    await tab.type('50');
+    expect(await tab.eval('document.getElementById("f-advance").getAttribute("aria-invalid")')).toBe(null);
+    await tab.waitFor('document.getElementById("issues").hidden');
+  });
+
+  it('puts what was left out into the status text a screen reader hears', async () => {
+    const tab = await openTool();
+    await fill(tab, 'line-1-merchant', 'A');
+    await fill(tab, 'line-1-amount', '1.234');
+    await fill(tab, 'line-2-merchant', 'B');
+    await fill(tab, 'line-2-amount', '20');
+    await tab.waitFor('document.getElementById("glance").textContent.includes("Total expenses 20.00")');
+    expect(await tab.eval('document.getElementById("glance").textContent')).toBe('2 lines. Total expenses 20.00. Due to you 20.00. 1 amount left out.');
+    expect(await tab.eval('document.getElementById("glance").getAttribute("role")')).toBe('status');
+  });
+
+  it('explains the ambiguous "1.234" instead of only repeating "two decimals"', async () => {
+    const tab = await openTool();
+    await fill(tab, 'line-1-amount', '1.234');
+    await tab.eval('document.getElementById("line-1-amount").dispatchEvent(new Event("change", { bubbles: true }))');
+    expect(await tab.eval('document.getElementById("line-1-amount-error").textContent')).toMatch(/1\.234.*could mean 1\.23 or 1,234/);
+  });
+
   it('keeps the flag on a line that is still unreadable after a line is added or removed', async () => {
     const tab = await openTool();
     await fill(tab, 'line-1-merchant', 'A');

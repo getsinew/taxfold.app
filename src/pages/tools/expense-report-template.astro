@@ -41,13 +41,14 @@ const COLUMNS = [
         <li><strong>Total:</strong> expenses minus advances, which is what you are owed or what you owe back.</li>
       </ul>
       <p>
-        Receipts go with the report, one per line, matched by date and amount. This page doesn’t handle receipts, so
-        keep them together with the printed or exported report.
+        Receipts go with the report, one per line, matched by date and amount. Which small expenses can go without one is
+        your employer’s policy. This page doesn’t handle receipts, so keep them together with the printed or exported
+        report.
       </p>
       <p>
         Your employer’s form or expense system decides the layout, so ask for it first. Use this template when you
-        have none, or to get the numbers right before you copy them across. The US federal rules behind the deadlines,
-        including the accountable-plan time limits, are in
+        have none, or to get the numbers right before you copy them across. The US federal time limits for submitting a
+        report and returning an advance (the accountable-plan rules) are in
         <a href="/guides/how-to-make-an-expense-report/">how to make an expense report for reimbursement</a>.
       </p>
     </div>
@@ -64,11 +65,11 @@ const COLUMNS = [
         <div class="tool-details">
           <div class="field">
             <label class="field-label" for="f-name">Name</label>
-            <input class="field-input" id="f-name" data-field="name" type="text" autocomplete="name" />
+            <input class="field-input" id="f-name" data-field="name" type="text" autocomplete="off" />
           </div>
           <div class="field">
             <label class="field-label" for="f-employer">Employer or client</label>
-            <input class="field-input" id="f-employer" data-field="employer" type="text" autocomplete="organization" />
+            <input class="field-input" id="f-employer" data-field="employer" type="text" autocomplete="off" />
           </div>
           <div class="field">
             <label class="field-label" for="f-approver">Approver</label>
@@ -99,8 +100,8 @@ const COLUMNS = [
       <fieldset class="tool-card">
         <legend>Expense lines</legend>
         <p class="field-hint" id="lines-hint">
-          One line per expense. Press Enter in a field to move to the same field on the next line, or to add a line
-          from the last one.
+          One line per expense. Press Enter in a date, text or amount field to move to the same field on the next line, or to
+          add a line from the last one.
         </p>
         <ol class="lines" id="lines" aria-describedby="lines-hint"></ol>
         <button type="button" class="btn-secondary" id="new-line">Add line</button>

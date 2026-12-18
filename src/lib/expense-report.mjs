@@ -98,9 +98,16 @@ function subtotalsOf(lines) {
 }
 
 // An advance is money already paid to you, so a negative one would only inflate what you are owed.
-function parseAdvance(text) {
+// The inline check on the field and the summary both read this one function.
+export function advanceStatus(text) {
   const advance = parseAmount(text);
-  return advance.status === 'ok' && advance.cents < 0 ? INVALID : advance;
+  if (advance.status === 'invalid') return 'unreadable';
+  return advance.status === 'ok' && advance.cents < 0 ? 'negative' : advance.status;
+}
+
+function parseAdvance(text) {
+  const status = advanceStatus(text);
+  return { status, cents: status === 'ok' ? parseAmount(text).cents : 0 };
 }
 
 // `issues` numbers a line by its place in the editor (1-based, blank lines counted), so "Line 3" is the third
@@ -116,7 +123,8 @@ export function summarize(report) {
     lines.push({ ...line, cents: amount.cents, amountStatus: amount.status, number: index + 1 });
   });
   const advance = parseAdvance(report.advance);
-  if (advance.status === 'invalid') issues.push({ kind: 'invalid', field: 'advance' });
+  if (advance.status === 'unreadable') issues.push({ kind: 'invalid', field: 'advance' });
+  if (advance.status === 'negative') issues.push({ kind: 'negative', field: 'advance' });
   const totalCents = lines.reduce((sum, line) => sum + line.cents, 0);
   return {
     lines,
@@ -146,7 +154,7 @@ const FORMULA_START = /^[=+\-@\t\r]/;
 // Amounts come from formatCents and never pass through here.
 const textCell = (text) => {
   const value = String(text ?? '');
-  return FORMULA_START.test(value) ? `'${value}` : value;
+  return FORMULA_START.test(value) || FORMULA_START.test(value.trimStart()) ? `'${value}` : value;
 };
 
 const quoted = (value) => (/[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
@@ -168,6 +176,7 @@ const detailRows = (report) => [
 ];
 
 const NOT_COUNTED = ' (not counted)';
+const isLeftOut = (advanceState) => advanceState === 'unreadable' || advanceState === 'negative';
 
 // An amount that was read is a number; one that was not is text marked as left out of the totals. A bare unreadable
 // value such as "1.234" would be read as a number by a spreadsheet, whose column sum would then disagree with the total.
@@ -178,7 +187,7 @@ export function lineAmountText(line, { grouping = true } = {}) {
 }
 
 export function advanceCellText(summary, { grouping = true } = {}) {
-  return summary.advanceStatus === 'invalid' ? `${summary.advanceRaw}${NOT_COUNTED}` : formatCents(summary.advanceCents, { grouping });
+  return isLeftOut(summary.advanceStatus) ? `${summary.advanceRaw}${NOT_COUNTED}` : formatCents(summary.advanceCents, { grouping });
 }
 
 // A counted amount stays a plain number, a refund's minus sign included; only marked text takes the formula guard.
@@ -203,7 +212,7 @@ export function toCsv(report) {
     [],
     ...summary.subtotals.map((subtotal) => moneyRow(`Subtotal ${subtotal.category}`, subtotal.cents)),
     moneyRow('Total expenses', summary.totalCents),
-    summaryRow('Less advance received', summary.advanceStatus === 'invalid' ? textCell(advanceCellText(summary)) : advanceCellText(summary, { grouping: false })),
+    summaryRow('Less advance received', isLeftOut(summary.advanceStatus) ? textCell(advanceCellText(summary)) : advanceCellText(summary, { grouping: false })),
     moneyRow(balance.label, balance.cents),
   ];
   return `${rows.map(csvRow).join('\r\n')}\r\n`;
@@ -229,4 +238,41 @@ export function enterTarget({ line, lineCount, field }) {
   if (!isLast) return { line: line + 1, field, add: false, atLimit: false };
   if (lineCount >= MAX_LINES) return { line, field, add: false, atLimit: true };
   return { line: line + 1, field, add: true, atLimit: false };
+}
+
+export function issueText(issue) {
+  if (issue.field === 'advance' && issue.kind === 'negative') return 'Advance received can’t be negative, so it is left out of the balance.';
+  if (issue.field === 'advance') return 'Advance received can’t be read, so it is left out of the balance.';
+  if (issue.kind === 'invalid') return `Line ${issue.line}: the amount can’t be read, so it is left out of the total.`;
+  return `Line ${issue.line} has no amount, so it counts as zero.`;
+}
+
+const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+
+// One sentence the status region speaks: the figures, then what was left out, so the omission is heard with the total.
+export function glanceText(summary, currency = '') {
+  const count = summary.lines.length;
+  const unit = currency.trim() ? ` ${currency.trim()}` : '';
+  const balance = balanceFor(summary.balanceCents);
+  const figures =
+    count === 0
+      ? 'No expense lines yet.'
+      : `${plural(count, 'line', 'lines')}. Total expenses ${formatCents(summary.totalCents)}${unit}. ${balance.label} ${formatCents(balance.cents)}${unit}.`;
+  const leftOut = summary.issues.filter((issue) => issue.kind !== 'missing').length;
+  const missing = summary.issues.filter((issue) => issue.kind === 'missing').length;
+  const notes = [
+    leftOut > 0 ? `${plural(leftOut, 'amount', 'amounts')} left out.` : '',
+    missing > 0 ? `${plural(missing, 'line has', 'lines have')} no amount.` : '',
+  ].filter(Boolean);
+  return [figures, ...notes].join(' ');
+}
+
+// Says only what the output will do: an unreadable amount is marked, a missing one stays an empty cell.
+export function exportWarningText(issues, verb) {
+  const count = issues.length === 1 ? '1 amount needs' : `${issues.length} amounts need`;
+  const output = verb === 'Print' ? 'printed report' : 'CSV';
+  const parts = [`${count} checking (see the list above).`];
+  if (issues.some((issue) => issue.kind !== 'missing')) parts.push(`Anything marked “not counted” is left out of the total, and the ${output} says so.`);
+  if (issues.some((issue) => issue.kind === 'missing')) parts.push('A line with no amount counts as zero, and its amount cell stays empty.');
+  return parts.join(' ');
 }

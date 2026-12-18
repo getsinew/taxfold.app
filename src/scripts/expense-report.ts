@@ -4,12 +4,16 @@ import {
   CATEGORIES,
   addLine,
   advanceCellText,
+  advanceStatus,
   balanceFor,
   blankReport,
   csvFileName,
   enterTarget,
+  exportWarningText,
   formatCents,
+  glanceText,
   isBlankLine,
+  issueText,
   lineAmountText,
   parseAmount,
   periodIssue,
@@ -28,7 +32,8 @@ const GLANCE_DELAY_MS = 500;
 // Safari can still be reading the blob when a download click returns, so the URL outlives the click.
 const REVOKE_DELAY_MS = 30_000;
 const BLANK_SHEET_ROWS = 12;
-const AMOUNT_HINT = 'Enter an amount like 42.50, with at most two decimals.';
+const AMOUNT_HINT = 'Enter an amount like 42.50, with at most two decimals. “1.234” could mean 1.23 or 1,234, so write one of those.';
+const NEGATIVE_ADVANCE_HINT = 'An advance can’t be negative. Enter the amount you were paid, like 200.00.';
 const DETAIL_FIELDS = ['name', 'employer', 'approver', 'currency', 'periodFrom', 'periodTo', 'purpose', 'advance'] as const;
 const SHEET_DETAILS = ['name', 'employer', 'approver', 'purpose', 'currency'] as const;
 
@@ -79,6 +84,11 @@ function enhance(page: HTMLElement, form: HTMLFormElement) {
 
   function checkAmount(input: HTMLInputElement, errorId: string) {
     showError(input, errorId, parseAmount(input.value).status === 'invalid' ? AMOUNT_HINT : '');
+  }
+
+  function checkAdvance(input: HTMLInputElement) {
+    const status = advanceStatus(input.value);
+    showError(input, 'f-advance-error', status === 'unreadable' ? AMOUNT_HINT : status === 'negative' ? NEGATIVE_ADVANCE_HINT : '');
   }
 
   function checkPeriod() {
@@ -175,23 +185,9 @@ function enhance(page: HTMLElement, form: HTMLFormElement) {
     sheet('balance').textContent = hasFigures ? formatCents(balance.cents) : '';
   }
 
-  function issueText(issue: Summary['issues'][number]) {
-    if (issue.field === 'advance') return 'Advance received can’t be read, so it is left out of the balance.';
-    if (issue.kind === 'invalid') return `Line ${issue.line}: the amount can’t be read, so it is left out of the total.`;
-    return `Line ${issue.line} has no amount, so it counts as zero.`;
-  }
-
   function refreshGlance() {
     const summary = summarize(report);
-    const count = summary.lines.length;
-    const currency = report.currency.trim();
-    if (count === 0) {
-      glance.textContent = 'No expense lines yet.';
-    } else {
-      const balance = balanceFor(summary.balanceCents);
-      const unit = currency ? ` ${currency}` : '';
-      glance.textContent = `${count} ${count === 1 ? 'line' : 'lines'}. Total expenses ${formatCents(summary.totalCents)}${unit}. ${balance.label} ${formatCents(balance.cents)}${unit}.`;
-    }
+    glance.textContent = glanceText(summary, report.currency);
     issuesList.replaceChildren(...summary.issues.map((issue) => element('li', {}, [issueText(issue)])));
     issuesList.hidden = summary.issues.length === 0;
   }
@@ -287,12 +283,12 @@ function enhance(page: HTMLElement, form: HTMLFormElement) {
     const input = detailInput(key);
     input.addEventListener('input', () => {
       report[key] = input.value;
-      if (key === 'advance' && input.getAttribute('aria-invalid') && parseAmount(input.value).status !== 'invalid') checkAmount(input, 'f-advance-error');
+      if (key === 'advance' && input.getAttribute('aria-invalid') && ['ok', 'empty'].includes(advanceStatus(input.value))) checkAdvance(input);
       refreshSheet();
       scheduleGlance();
     });
     input.addEventListener('change', () => {
-      if (key === 'advance') checkAmount(input, 'f-advance-error');
+      if (key === 'advance') checkAdvance(input);
       if (key === 'periodFrom' || key === 'periodTo') checkPeriod();
       refreshGlance();
     });
@@ -325,8 +321,7 @@ function enhance(page: HTMLElement, form: HTMLFormElement) {
       run();
       return;
     }
-    const count = issues.length === 1 ? '1 amount needs' : `${issues.length} amounts need`;
-    exportText.textContent = `${count} checking (see the list above). Anything marked “not counted” is left out of the total, and the ${verb === 'Print' ? 'printed report' : 'CSV'} says so.`;
+    exportText.textContent = exportWarningText(issues, verb);
     exportYes.textContent = `${verb} anyway`;
     pendingExport = { run, trigger };
     confirmBox.hidden = true;
